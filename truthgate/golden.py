@@ -45,6 +45,10 @@ def expected_hash() -> str:
     return h.hexdigest()[:16]
 
 
+def _row_sort_key(row) -> str:
+    return json.dumps(row, default=str)
+
+
 def _tie_at_cutoff(conn, sql: str) -> str:
     """For ORDER BY ... LIMIT n: is row n tied with row n+1 on the first sort key? Then 'top n' is ambiguous."""
     tree = sqlglot.parse_one(sql, read="postgres")
@@ -97,8 +101,10 @@ def verify(write: bool = True) -> list[dict]:
             if tie:
                 issues.append(tie)
             if write:
+                # stable row order: GROUP BY output order can change between runs, comparison ignores order anyway
+                stable = sorted(rows, key=_row_sort_key)
                 (EXPECTED_DIR / f"{q['id']}.json").write_text(json.dumps(
-                    {"id": q["id"], "columns": cols, "rows": rows, "hash": rows_hash(rows)}, default=str),
+                    {"id": q["id"], "columns": cols, "rows": stable, "hash": rows_hash(rows)}, default=str),
                     encoding="utf-8")
             report.append({"id": q["id"], "ok": not issues, "issues": issues, "ms": ms,
                            "n_rows": len(rows), "preview": rows[:2]})

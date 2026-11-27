@@ -1,1 +1,1 @@
-{"id": "Q043", "columns": ["c_mktsegment", "count"], "rows": [["MACHINERY", 2979], ["AUTOMOBILE", 3013], ["BUILDING", 3111], ["FURNITURE", 2888], ["HOUSEHOLD", 3009]], "hash": "90dd086cb592dd14"}
+{"id": "Q043", "columns": ["c_mktsegment", "count"], "rows": [["AUTOMOBILE", 3013], ["BUILDING", 3111], ["FURNITURE", 2888], ["HOUSEHOLD", 3009], ["MACHINERY", 2979]], "hash": "90dd086cb592dd14"}
