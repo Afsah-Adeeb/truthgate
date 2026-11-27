@@ -1,0 +1,1701 @@
+{
+ "Q001||SELECT COUNT(c_custkey) FROM customer": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q001||SELECT COUNT(*) FROM customer": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q002||SELECT COUNT(o_orderkey) AS order_count FROM orders WHERE o_orderdate >= CAST('1996-01-01' AS DATE) AND o_orderdate < CAST('1997-01-01' AS DATE)": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q002||SELECT COUNT(o_orderkey) AS order_count FROM orders WHERE o_orderdate >= CAST('1996-01-01' AS DATE) AND o_orderdate <= CAST('1996-12-31' AS DATE)": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q003||SELECT ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS net_revenue FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1994-01-01' AS DATE) AND o_orderdate < CAST('1995-01-01' AS DATE) AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q004||SELECT ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS gross_revenue FROM lineitem JOIN orders ON l_orderkey = o_orderkey WHERE o_orderdate >= CAST('1994-01-01' AS DATE) AND o_orderdate < CAST('1995-01-01' AS DATE)": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q005||SELECT ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS returned_value FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1993-01-01' AS DATE) AND o_orderdate < CAST('1994-01-01' AS DATE) AND l_returnflag = 'R'": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q005||SELECT ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS returned_value FROM lineitem JOIN orders ON l_orderkey = o_orderkey WHERE o_orderdate >= CAST('1993-01-01' AS DATE) AND o_orderdate < CAST('1994-01-01' AS DATE) AND l_returnflag = 'R'": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q006||SELECT ROUND(CAST(SUM(CASE WHEN l_returnflag = 'R' THEN l_extendedprice * (1 - l_discount) ELSE 0 END) * 100.0 / NULLIF(SUM(l_extendedprice * (1 - l_discount)), 0) AS DECIMAL), 2) AS percentage_returned FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= '1993-01-01' AND o_orderdate < '1994-01-01'": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q006||SELECT ROUND(CAST(SUM(CASE WHEN l_returnflag = 'R' THEN l_extendedprice * (1 - l_discount) ELSE 0 END) * 100.0 / SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS returned_revenue_percentage FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1993-01-01' AS DATE) AND o_orderdate < CAST('1994-01-01' AS DATE)": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q006||SELECT ROUND(CAST(100.0 * SUM(CASE WHEN l_returnflag = 'R' THEN l_extendedprice * (1 - l_discount) ELSE 0 END) / SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS returned_revenue_percentage FROM lineitem JOIN orders ON l_orderkey = o_orderkey WHERE o_orderdate >= '1993-01-01' AND o_orderdate < '1994-01-01'": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q007||SELECT EXTRACT(YEAR FROM o.o_orderdate) AS o_year, ROUND(CAST(SUM(l.l_extendedprice * (1 - l.l_discount)) AS DECIMAL), 2) AS revenue FROM orders AS o JOIN lineitem AS l ON o.o_orderkey = l.l_orderkey WHERE o.o_orderdate >= CAST('1992-01-01' AS DATE) AND o.o_orderdate <= CAST('1998-12-31' AS DATE) AND l.l_returnflag <> 'R' GROUP BY EXTRACT(YEAR FROM o.o_orderdate) ORDER BY o_year": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q007||SELECT CAST(EXTRACT(YEAR FROM o.o_orderdate) AS INT) AS order_year, ROUND(CAST(SUM(l.l_extendedprice * (1 - l.l_discount)) AS DECIMAL), 2) AS revenue FROM orders AS o JOIN lineitem AS l ON o.o_orderkey = l.l_orderkey WHERE l.l_returnflag <> 'R' AND o.o_orderdate >= CAST('1992-01-01' AS DATE) AND o.o_orderdate <= CAST('1998-12-31' AS DATE) GROUP BY EXTRACT(YEAR FROM o.o_orderdate) ORDER BY order_year": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q007||SELECT EXTRACT(YEAR FROM o.o_orderdate) AS o_year, ROUND(CAST(SUM(l.l_extendedprice * (1 - l.l_discount)) AS DECIMAL), 2) AS net_revenue FROM orders AS o JOIN lineitem AS l ON o.o_orderkey = l.l_orderkey WHERE l.l_returnflag <> 'R' AND o.o_orderdate >= CAST('1992-01-01' AS DATE) AND o.o_orderdate <= CAST('1998-12-31' AS DATE) GROUP BY EXTRACT(YEAR FROM o.o_orderdate) ORDER BY o_year": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q007||SELECT EXTRACT(YEAR FROM o_orderdate) AS o_year, ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS net_revenue FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1992-01-01' AS DATE) AND o_orderdate <= CAST('1998-12-31' AS DATE) GROUP BY EXTRACT(YEAR FROM o_orderdate) ORDER BY o_year": {
+  "flags": [
+   "lint: revenue/units question but the SQL never looks at l_returnflag (returned items counted)",
+   "mutation returned_line_added: answer changed when data that should not matter was added"
+  ],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q008||SELECT c_name FROM customer JOIN orders ON c_custkey = o_custkey JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1995-01-01' AS DATE) AND o_orderdate < CAST('1996-01-01' AS DATE) AND l_returnflag <> 'R' GROUP BY c_custkey, c_name ORDER BY SUM(l_extendedprice * (1 - l_discount)) DESC LIMIT 5": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q008||SELECT c.c_name, ROUND(CAST(SUM(l.l_extendedprice * (1 - l.l_discount)) AS DECIMAL), 2) AS net_revenue FROM customer AS c JOIN orders AS o ON c.c_custkey = o.o_custkey JOIN lineitem AS l ON o.o_orderkey = l.l_orderkey WHERE o.o_orderdate >= CAST('1995-01-01' AS DATE) AND o.o_orderdate < CAST('1996-01-01' AS DATE) AND l.l_returnflag <> 'R' GROUP BY c.c_custkey, c.c_name ORDER BY net_revenue DESC LIMIT 5": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q008||SELECT c_name, ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS net_revenue FROM customer JOIN orders ON c_custkey = o_custkey JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1995-01-01' AS DATE) AND o_orderdate < CAST('1996-01-01' AS DATE) AND l_returnflag <> 'R' GROUP BY c_name ORDER BY net_revenue DESC LIMIT 5": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q008||SELECT c.c_name, ROUND(CAST(SUM(l.l_extendedprice * (1 - l.l_discount)) AS DECIMAL), 2) AS net_revenue FROM customer AS c JOIN orders AS o ON c.c_custkey = o.o_custkey JOIN lineitem AS l ON o.o_orderkey = l.l_orderkey WHERE o.o_orderdate >= CAST('1995-01-01' AS DATE) AND o.o_orderdate < CAST('1996-01-01' AS DATE) AND l.l_returnflag <> 'R' GROUP BY c.c_name ORDER BY net_revenue DESC LIMIT 5": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q009||SELECT r_name, ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS net_revenue FROM region JOIN nation ON r_regionkey = n_regionkey JOIN customer ON n_nationkey = c_nationkey JOIN orders ON c_custkey = o_custkey JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= '1994-01-01' AND o_orderdate < '1995-01-01' AND l_returnflag <> 'R' GROUP BY r_name ORDER BY net_revenue DESC": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q009||SELECT r_name, ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS net_revenue FROM region JOIN nation ON r_regionkey = n_regionkey JOIN customer ON c_nationkey = n_nationkey JOIN orders ON o_custkey = c_custkey JOIN lineitem ON l_orderkey = o_orderkey WHERE o_orderdate >= '1994-01-01' AND o_orderdate < '1995-01-01' AND l_returnflag <> 'R' GROUP BY r_name ORDER BY net_revenue DESC": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q009||SELECT r_name, ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS revenue FROM region JOIN nation ON r_regionkey = n_regionkey JOIN customer ON n_nationkey = c_nationkey JOIN orders ON c_custkey = o_custkey AND o_orderdate >= CAST('1994-01-01' AS DATE) AND o_orderdate < CAST('1995-01-01' AS DATE) JOIN lineitem ON o_orderkey = l_orderkey WHERE l_returnflag <> 'R' GROUP BY r_name ORDER BY revenue DESC": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q009||SELECT r_name, ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS net_revenue FROM region JOIN nation ON r_regionkey = n_regionkey JOIN customer ON c_nationkey = n_nationkey JOIN orders ON c_custkey = o_custkey AND o_orderdate >= '1994-01-01' AND o_orderdate < '1995-01-01' JOIN lineitem ON o_orderkey = l_orderkey WHERE l_returnflag <> 'R' GROUP BY r_name ORDER BY net_revenue DESC": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q009||SELECT r.r_name, ROUND(CAST(SUM(l.l_extendedprice * (1 - l.l_discount)) AS DECIMAL), 2) AS revenue FROM region AS r JOIN nation AS n ON r.r_regionkey = n.n_regionkey JOIN customer AS c ON n.n_nationkey = c.c_nationkey JOIN orders AS o ON c.c_custkey = o.o_custkey JOIN lineitem AS l ON o.o_orderkey = l.l_orderkey WHERE o.o_orderdate >= '1994-01-01' AND o.o_orderdate < '1995-01-01' AND l.l_returnflag <> 'R' GROUP BY r.r_name ORDER BY revenue DESC": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q010||SELECT COUNT(*) FROM lineitem WHERE l_returnflag = 'R'": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q011||SELECT ROUND(CAST(AVG(o_totalprice) AS DECIMAL), 2) FROM orders WHERE EXTRACT(YEAR FROM o_orderdate) = 1997": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added"
+  ]
+ },
+ "Q011||SELECT ROUND(CAST(AVG(o_totalprice) AS DECIMAL), 2) FROM orders WHERE o_orderdate >= '1997-01-01' AND o_orderdate <= '1997-12-31'": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added"
+  ]
+ },
+ "Q012||SELECT ROUND(SUM(o_totalprice), 2) AS total_order_value FROM orders WHERE EXTRACT(YEAR FROM o_orderdate) = 1996 AND o_orderkey IN (SELECT l_orderkey FROM lineitem WHERE l_shipmode = 'AIR')": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q012||SELECT ROUND(SUM(o_totalprice), 2) FROM orders WHERE EXTRACT(YEAR FROM o_orderdate) = 1996 AND o_orderkey IN (SELECT l_orderkey FROM lineitem WHERE l_shipmode = 'AIR')": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q013||SELECT COUNT(DISTINCT o_orderkey) FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE l_shipmode = 'MAIL'": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q014||SELECT COUNT(DISTINCT c_custkey) FROM customer JOIN orders ON c_custkey = o_custkey WHERE o_orderdate >= '1998-01-01' AND o_orderdate < '1999-01-01'": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q014||SELECT COUNT(DISTINCT c.c_custkey) FROM customer AS c JOIN orders AS o ON c.c_custkey = o.o_custkey WHERE o.o_orderdate >= '1998-01-01' AND o.o_orderdate <= '1998-12-31'": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q014||SELECT COUNT(DISTINCT c.c_custkey) FROM customer AS c JOIN orders AS o ON c.c_custkey = o.o_custkey WHERE o.o_orderdate >= CAST('1998-01-01' AS DATE) AND o.o_orderdate < CAST('1999-01-01' AS DATE)": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q015||SELECT COUNT(*) FROM customer WHERE NOT EXISTS(SELECT 1 FROM orders WHERE o_custkey = c_custkey)": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q016||SELECT n.n_name AS nation_name, COUNT(c.c_custkey) AS customer_count FROM nation AS n JOIN customer AS c ON n.n_nationkey = c.c_nationkey GROUP BY n.n_name ORDER BY customer_count DESC LIMIT 1": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q016||SELECT n_name, COUNT(c_custkey) AS customer_count FROM customer JOIN nation ON c_nationkey = n_nationkey GROUP BY n_name ORDER BY customer_count DESC LIMIT 1": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q016||SELECT n.n_name AS nation_name, COUNT(c.c_custkey) AS customer_count FROM customer AS c JOIN nation AS n ON c.c_nationkey = n.n_nationkey GROUP BY n.n_name ORDER BY customer_count DESC LIMIT 1": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q016||SELECT n.n_name AS nation, COUNT(c.c_custkey) AS customer_count FROM customer AS c JOIN nation AS n ON c.c_nationkey = n.n_nationkey GROUP BY n.n_name ORDER BY customer_count DESC LIMIT 1": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q017||SELECT ROUND(CAST(SUM(l_extendedprice * l_discount) AS DECIMAL), 2) AS total_discount FROM lineitem WHERE l_shipdate >= '1995-01-01' AND l_shipdate < '1996-01-01'": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q017||SELECT ROUND(CAST(SUM(l_extendedprice * l_discount) AS DECIMAL), 2) AS total_discount FROM lineitem WHERE EXTRACT(YEAR FROM l_shipdate) = 1995": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q018||SELECT AVG(l_quantity) FROM lineitem WHERE l_shipmode = 'TRUCK'": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q019||SELECT l_shipmode, COUNT(*) FROM lineitem WHERE l_shipdate >= '1997-01-01' AND l_shipdate < '1998-01-01' GROUP BY l_shipmode ORDER BY COUNT(*) DESC LIMIT 3": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q019||SELECT l_shipmode, COUNT(*) AS line_item_count FROM lineitem WHERE l_shipdate >= CAST('1997-01-01' AS DATE) AND l_shipdate < CAST('1998-01-01' AS DATE) GROUP BY l_shipmode ORDER BY line_item_count DESC LIMIT 3": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q020||SELECT COUNT(*) FROM lineitem WHERE l_shipdate >= '1996-01-01' AND l_shipdate < '1997-01-01' AND l_receiptdate > l_commitdate": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q020||SELECT COUNT(*) FROM lineitem WHERE l_shipdate >= CAST('1996-01-01' AS DATE) AND l_shipdate < CAST('1997-01-01' AS DATE) AND l_receiptdate > l_commitdate": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q021||SELECT s.s_name, ROUND(CAST(SUM(l.l_extendedprice * (1 - l.l_discount)) AS DECIMAL), 2) AS revenue FROM supplier AS s JOIN lineitem AS l ON s.s_suppkey = l.l_suppkey JOIN orders AS o ON l.l_orderkey = o.o_orderkey WHERE o.o_orderdate >= CAST('1994-01-01' AS DATE) AND o.o_orderdate < CAST('1995-01-01' AS DATE) AND l.l_returnflag <> 'R' GROUP BY s.s_suppkey, s.s_name ORDER BY revenue DESC LIMIT 1": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q021||SELECT s.s_name, ROUND(CAST(SUM(l.l_extendedprice * (1 - l.l_discount)) AS DECIMAL), 2) AS net_revenue FROM supplier AS s JOIN lineitem AS l ON s.s_suppkey = l.l_suppkey JOIN orders AS o ON l.l_orderkey = o.o_orderkey WHERE o.o_orderdate >= '1994-01-01' AND o.o_orderdate < '1995-01-01' AND l.l_returnflag <> 'R' GROUP BY s.s_suppkey, s.s_name ORDER BY net_revenue DESC LIMIT 1": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q021||SELECT s.s_name, ROUND(CAST(SUM(l.l_extendedprice * (1 - l.l_discount)) AS DECIMAL), 2) AS net_revenue FROM supplier AS s JOIN lineitem AS l ON s.s_suppkey = l.l_suppkey JOIN orders AS o ON l.l_orderkey = o.o_orderkey WHERE o.o_orderdate >= CAST('1994-01-01' AS DATE) AND o.o_orderdate < CAST('1995-01-01' AS DATE) AND l.l_returnflag <> 'R' GROUP BY s.s_suppkey, s.s_name ORDER BY net_revenue DESC LIMIT 1": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q022||SELECT ROUND(CAST(SUM(l_extendedprice * l_discount) AS DECIMAL), 2) AS total_discount FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1995-01-01' AS DATE) AND o_orderdate <= CAST('1995-12-31' AS DATE) AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q022||SELECT ROUND(CAST(SUM(l_extendedprice * l_discount) AS DECIMAL), 2) AS total_discount FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE EXTRACT(YEAR FROM o_orderdate) = 1995 AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q022||SELECT ROUND(CAST(SUM(l_extendedprice * l_discount) AS DECIMAL), 2) AS total_discount_amount FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= '1995-01-01' AND o_orderdate <= '1995-12-31' AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q023||SELECT ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS net_revenue FROM customer JOIN orders ON c_custkey = o_custkey JOIN lineitem ON o_orderkey = l_orderkey WHERE c_mktsegment = 'AUTOMOBILE' AND o_orderdate >= CAST('1993-01-01' AS DATE) AND o_orderdate < CAST('1994-01-01' AS DATE) AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q023||SELECT ROUND(CAST(SUM(l.l_extendedprice * (1 - l.l_discount)) AS DECIMAL), 2) AS net_revenue FROM customer AS c JOIN orders AS o ON c.c_custkey = o.o_custkey JOIN lineitem AS l ON o.o_orderkey = l.l_orderkey WHERE c.c_mktsegment = 'AUTOMOBILE' AND o.o_orderdate >= CAST('1993-01-01' AS DATE) AND o.o_orderdate < CAST('1994-01-01' AS DATE) AND l.l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q024||SELECT SUM(l_quantity) AS units_sold FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN part ON l_partkey = p_partkey WHERE p_brand = 'Brand#23' AND o_orderdate >= CAST('1994-01-01' AS DATE) AND o_orderdate < CAST('1995-01-01' AS DATE) AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q024||SELECT SUM(l_quantity) AS total_units_sold FROM lineitem JOIN part ON l_partkey = p_partkey JOIN orders ON l_orderkey = o_orderkey WHERE p_brand = 'Brand#23' AND o_orderdate >= CAST('1994-01-01' AS DATE) AND o_orderdate < CAST('1995-01-01' AS DATE) AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q024||SELECT SUM(l_quantity) AS units_sold FROM lineitem JOIN part ON l_partkey = p_partkey JOIN orders ON l_orderkey = o_orderkey WHERE p_brand = 'Brand#23' AND o_orderdate >= CAST('1994-01-01' AS DATE) AND o_orderdate < CAST('1995-01-01' AS DATE) AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q025||SELECT ROUND(CAST(AVG(ps_supplycost) AS DECIMAL), 2) FROM partsupp JOIN part ON ps_partkey = p_partkey WHERE p_size = 15": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q025||SELECT ROUND(CAST(AVG(ps.ps_supplycost) AS DECIMAL), 2) FROM partsupp AS ps JOIN part AS p ON ps.ps_partkey = p.p_partkey WHERE p.p_size = 15": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q025||SELECT ROUND(CAST(AVG(ps_supplycost) AS DECIMAL), 2) AS avg_supply_cost FROM partsupp JOIN part ON ps_partkey = p_partkey WHERE p_size = 15": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q026||SELECT ROUND(SUM(ps_availqty * ps_supplycost), 2) AS total_inventory_value FROM supplier JOIN nation ON s_nationkey = n_nationkey JOIN partsupp ON s_suppkey = ps_suppkey WHERE n_name = 'GERMANY'": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q026||SELECT ROUND(CAST(SUM(ps.ps_availqty * ps.ps_supplycost) AS DECIMAL), 2) AS total_inventory_value FROM supplier AS s JOIN nation AS n ON s.s_nationkey = n.n_nationkey JOIN partsupp AS ps ON s.s_suppkey = ps.ps_suppkey WHERE n.n_name = 'GERMANY'": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q026||SELECT ROUND(SUM(ps.ps_availqty * ps.ps_supplycost), 2) AS total_inventory_value FROM supplier AS s JOIN nation AS n ON s.s_nationkey = n.n_nationkey JOIN partsupp AS ps ON s.s_suppkey = ps.ps_suppkey WHERE n.n_name = 'GERMANY'": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q027||SELECT ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS net_revenue FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN part ON l_partkey = p_partkey WHERE p_type LIKE '%BRASS%' AND o_orderdate >= CAST('1995-01-01' AS DATE) AND o_orderdate < CAST('1996-01-01' AS DATE) AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q027||SELECT ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS revenue FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN part ON l_partkey = p_partkey WHERE p_type LIKE '%BRASS%' AND o_orderdate >= '1995-01-01' AND o_orderdate < '1996-01-01' AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q027||SELECT ROUND(SUM(l_extendedprice * (1 - l_discount)), 2) AS net_revenue FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN part ON l_partkey = p_partkey WHERE p_type LIKE '%BRASS%' AND o_orderdate >= CAST('1995-01-01' AS DATE) AND o_orderdate < CAST('1996-01-01' AS DATE) AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q027||SELECT ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS net_revenue FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN part ON l_partkey = p_partkey WHERE p_type LIKE '%BRASS%' AND o_orderdate >= '1995-01-01' AND o_orderdate < '1996-01-01' AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q028||SELECT ROUND(CAST(SUM(l_extendedprice * (1 - l_discount) - ps_supplycost * l_quantity) AS DECIMAL), 2) AS total_profit FROM orders JOIN lineitem ON o_orderkey = l_orderkey JOIN partsupp ON l_partkey = ps_partkey AND l_suppkey = ps_suppkey WHERE o_orderdate >= CAST('1994-01-01' AS DATE) AND o_orderdate < CAST('1995-01-01' AS DATE) AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q028||SELECT ROUND(CAST(SUM(l.l_extendedprice * (1 - l.l_discount) - ps.ps_supplycost * l.l_quantity) AS DECIMAL), 2) AS total_profit FROM orders AS o JOIN lineitem AS l ON o.o_orderkey = l.l_orderkey JOIN partsupp AS ps ON l.l_partkey = ps.ps_partkey AND l.l_suppkey = ps.ps_suppkey WHERE o.o_orderdate >= CAST('1994-01-01' AS DATE) AND o.o_orderdate < CAST('1995-01-01' AS DATE) AND l.l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q029||SELECT COUNT(o_orderkey) AS order_count FROM orders WHERE o_orderstatus = 'F' AND o_orderdate >= '1995-01-01' AND o_orderdate <= '1995-12-31'": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q029||SELECT COUNT(o_orderkey) AS order_count FROM orders WHERE o_orderstatus = 'F' AND EXTRACT(YEAR FROM o_orderdate) = 1995": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q030||SELECT COUNT(o_orderkey) AS order_count FROM orders WHERE o_orderstatus = 'O'": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q030||SELECT COUNT(DISTINCT o_orderkey) AS order_count FROM orders WHERE o_orderstatus = 'O'": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q031||SELECT TO_CHAR(o_orderdate, 'YYYY-MM') AS order_month, COUNT(DISTINCT o_orderkey) AS order_count FROM orders WHERE o_orderdate >= CAST('1996-01-01' AS DATE) AND o_orderdate < CAST('1997-01-01' AS DATE) GROUP BY TO_CHAR(o_orderdate, 'YYYY-MM') ORDER BY order_month": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q032||SELECT o_orderpriority, ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS net_revenue FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1995-01-01' AS DATE) AND o_orderdate < CAST('1996-01-01' AS DATE) AND l_returnflag <> 'R' GROUP BY o_orderpriority ORDER BY o_orderpriority": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q032||SELECT o_orderpriority, ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS revenue FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1995-01-01' AS DATE) AND o_orderdate < CAST('1996-01-01' AS DATE) AND l_returnflag <> 'R' GROUP BY o_orderpriority ORDER BY o_orderpriority": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q033||SELECT COUNT(DISTINCT s_suppkey) FROM supplier JOIN nation ON s_nationkey = n_nationkey JOIN region ON n_regionkey = r_regionkey WHERE r_name = 'EUROPE'": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q033||SELECT COUNT(DISTINCT s.s_suppkey) FROM supplier AS s JOIN nation AS n ON s.s_nationkey = n.n_nationkey JOIN region AS r ON n.n_regionkey = r.r_regionkey WHERE r.r_name = 'EUROPE'": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q034||SELECT c.c_name, ROUND(c.c_acctbal, 2) FROM customer AS c JOIN nation AS n ON c.c_nationkey = n.n_nationkey WHERE n.n_name = 'JAPAN' ORDER BY c.c_acctbal DESC LIMIT 1": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q034||SELECT c_name, ROUND(c_acctbal, 2) AS c_acctbal FROM customer JOIN nation ON c_nationkey = n_nationkey JOIN region ON n_regionkey = r_regionkey WHERE n_name = 'JAPAN' ORDER BY c_acctbal DESC LIMIT 1": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q034||SELECT c.c_name, ROUND(c.c_acctbal, 2) AS c_acctbal FROM customer AS c JOIN nation AS n ON c.c_nationkey = n.n_nationkey WHERE n.n_name = 'JAPAN' ORDER BY c.c_acctbal DESC LIMIT 1": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q034||SELECT c_name, ROUND(c_acctbal, 2) FROM customer JOIN nation ON c_nationkey = n_nationkey WHERE n_name = 'JAPAN' ORDER BY c_acctbal DESC LIMIT 1": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q035||SELECT ROUND(CAST(AVG(c_acctbal) AS DECIMAL), 2) FROM customer WHERE c_mktsegment = 'HOUSEHOLD'": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q036||SELECT COUNT(DISTINCT ps_partkey) FROM partsupp JOIN supplier ON ps_suppkey = s_suppkey WHERE s_name = 'Supplier#000000010'": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q036||SELECT COUNT(DISTINCT ps_partkey) FROM partsupp JOIN supplier ON s_suppkey = ps_suppkey WHERE s_name = 'Supplier#000000010'": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q037||SELECT ROUND(CAST(AVG(item_count) AS DECIMAL), 2) AS avg_line_items FROM (SELECT o_orderkey, COUNT(*) AS item_count FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1996-01-01' AS DATE) AND o_orderdate < CAST('1997-01-01' AS DATE) GROUP BY o_orderkey) AS order_line_counts": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q037||SELECT ROUND(CAST(AVG(item_count) AS DECIMAL), 2) AS avg_line_items FROM (SELECT o_orderkey, COUNT(*) AS item_count FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= '1996-01-01' AND o_orderdate < '1997-01-01' GROUP BY o_orderkey) AS order_items": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q037||SELECT ROUND(CAST(AVG(item_count) AS DECIMAL), 2) AS average_line_items FROM (SELECT o_orderkey, COUNT(*) AS item_count FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= '1996-01-01' AND o_orderdate <= '1996-12-31' GROUP BY o_orderkey) AS order_items": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q037||SELECT ROUND(CAST(AVG(item_count) AS DECIMAL), 2) AS average_line_items FROM (SELECT o_orderkey, COUNT(*) AS item_count FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= '1996-01-01' AND o_orderdate < '1997-01-01' GROUP BY o_orderkey) AS order_items": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q037||SELECT ROUND(CAST(AVG(item_count) AS DECIMAL), 2) AS avg_line_items FROM (SELECT o_orderkey, COUNT(*) AS item_count FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1996-01-01' AS DATE) AND o_orderdate < CAST('1997-01-01' AS DATE) GROUP BY o_orderkey) AS t": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q038||SELECT ROUND(SUM(l_extendedprice * (1 - l_discount)) / COUNT(DISTINCT o_orderkey), 2) AS revenue_per_order FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1993-01-01' AS DATE) AND o_orderdate < CAST('1994-01-01' AS DATE) AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q038||SELECT ROUND(SUM(l_extendedprice * (1 - l_discount)) / NULLIF(COUNT(DISTINCT o_orderkey), 0), 2) AS revenue_per_order FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1993-01-01' AS DATE) AND o_orderdate < CAST('1994-01-01' AS DATE) AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q038||SELECT ROUND(SUM(l_extendedprice * (1 - l_discount)) / COUNT(DISTINCT o_orderkey), 2) FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1993-01-01' AS DATE) AND o_orderdate < CAST('1994-01-01' AS DATE) AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q038||SELECT ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) / COUNT(DISTINCT o_orderkey) AS DECIMAL), 2) FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1993-01-01' AS DATE) AND o_orderdate < CAST('1994-01-01' AS DATE) AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q039||SELECT r_name, ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) * 100.0 / (SELECT SUM(l_extendedprice * (1 - l_discount)) FROM lineitem JOIN orders ON l_orderkey = o_orderkey WHERE EXTRACT(YEAR FROM o_orderdate) = 1994 AND l_returnflag <> 'R') AS DECIMAL), 2) AS revenue_share_percentage FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN customer ON o_custkey = c_custkey JOIN nation ON c_nationkey = nation.n_nationkey JOIN region ON nation.n_regionkey = region.r_regionkey WHERE EXTRACT(YEAR FROM o_orderdate) = 1994 AND l_returnflag <> 'R' GROUP BY r_name ORDER BY revenue_share_percentage DESC": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q039||SELECT r_name, ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) * 100.0 / (SELECT SUM(l2.l_extendedprice * (1 - l2.l_discount)) FROM lineitem AS l2 JOIN orders AS o2 ON l2.l_orderkey = o2.o_orderkey WHERE EXTRACT(YEAR FROM o2.o_orderdate) = 1994 AND l2.l_returnflag <> 'R') AS DECIMAL), 2) AS revenue_share_percentage FROM region JOIN nation ON region.r_regionkey = nation.n_regionkey JOIN customer ON nation.n_nationkey = customer.c_nationkey JOIN orders ON customer.c_custkey = orders.o_custkey JOIN lineitem ON orders.o_orderkey = lineitem.l_orderkey WHERE EXTRACT(YEAR FROM orders.o_orderdate) = 1994 AND lineitem.l_returnflag <> 'R' GROUP BY r_name ORDER BY revenue_share_percentage DESC": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q039||SELECT r.r_name AS customer_region, ROUND(CAST(100.0 * SUM(l.l_extendedprice * (1 - l.l_discount)) / (SELECT SUM(l_sub.l_extendedprice * (1 - l_sub.l_discount)) FROM lineitem AS l_sub JOIN orders AS o_sub ON l_sub.l_orderkey = o_sub.o_orderkey WHERE o_sub.o_orderdate >= CAST('1994-01-01' AS DATE) AND o_sub.o_orderdate < CAST('1995-01-01' AS DATE) AND l_sub.l_returnflag <> 'R') AS DECIMAL), 2) AS revenue_share_percentage FROM region AS r JOIN nation AS n ON r.r_regionkey = n.n_regionkey JOIN customer AS c ON n.n_nationkey = c.c_nationkey JOIN orders AS o ON c.c_custkey = o.o_custkey JOIN lineitem AS l ON o.o_orderkey = l.l_orderkey WHERE o.o_orderdate >= CAST('1994-01-01' AS DATE) AND o.o_orderdate < CAST('1995-01-01' AS DATE) AND l.l_returnflag <> 'R' GROUP BY r.r_name ORDER BY revenue_share_percentage DESC": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q040||SELECT EXTRACT(YEAR FROM o_orderdate) AS o_year, SUM(l_quantity) AS returned_units FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE l_returnflag = 'R' GROUP BY EXTRACT(YEAR FROM o_orderdate) ORDER BY returned_units DESC LIMIT 1": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q040||SELECT CAST(EXTRACT(YEAR FROM o.o_orderdate) AS INT) AS order_year, SUM(l.l_quantity) AS units_returned FROM orders AS o JOIN lineitem AS l ON o.o_orderkey = l.l_orderkey WHERE l.l_returnflag = 'R' GROUP BY order_year ORDER BY units_returned DESC LIMIT 1": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q040||SELECT EXTRACT(YEAR FROM o_orderdate) AS order_year, SUM(l_quantity) AS returned_units FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE l_returnflag = 'R' GROUP BY EXTRACT(YEAR FROM o_orderdate) ORDER BY returned_units DESC LIMIT 1": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q041||SELECT COUNT(*) FROM lineitem WHERE l_shipmode IN ('AIR', 'REG AIR') AND l_shipdate >= CAST('1995-01-01' AS DATE) AND l_shipdate < CAST('1996-01-01' AS DATE)": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q041||SELECT COUNT(*) AS line_item_count FROM lineitem WHERE l_shipmode IN ('AIR', 'REG AIR') AND l_shipdate >= '1995-01-01' AND l_shipdate < '1996-01-01'": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q041||SELECT COUNT(*) FROM lineitem WHERE l_shipmode IN ('AIR', 'REG AIR') AND l_shipdate >= '1995-01-01' AND l_shipdate < '1996-01-01'": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q042||SELECT p.p_name, ROUND(CAST(SUM(l.l_extendedprice * (1 - l.l_discount)) AS DECIMAL), 2) AS net_revenue FROM part AS p JOIN lineitem AS l ON p.p_partkey = l.l_partkey WHERE l.l_returnflag <> 'R' GROUP BY p.p_partkey, p.p_name ORDER BY net_revenue DESC LIMIT 5": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q042||SELECT p_name FROM part JOIN lineitem ON p_partkey = l_partkey WHERE l_returnflag <> 'R' GROUP BY p_partkey, p_name ORDER BY SUM(l_extendedprice * (1 - l_discount)) DESC LIMIT 5": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q042||SELECT p.p_name, ROUND(CAST(SUM(l.l_extendedprice * (1 - l.l_discount)) AS DECIMAL), 2) AS revenue FROM part AS p JOIN lineitem AS l ON p.p_partkey = l.l_partkey WHERE l.l_returnflag <> 'R' GROUP BY p.p_partkey, p.p_name ORDER BY revenue DESC LIMIT 5": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q043||SELECT c_mktsegment, COUNT(c_custkey) AS customer_count FROM customer GROUP BY c_mktsegment ORDER BY customer_count DESC": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q044||SELECT r_name, COUNT(n_nationkey) FROM region JOIN nation ON r_regionkey = n_regionkey GROUP BY r_name": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q044||SELECT r_name, COUNT(n_nationkey) FROM region JOIN nation ON r_regionkey = n_regionkey GROUP BY r_name ORDER BY r_name": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q044||SELECT r.r_name, COUNT(n.n_nationkey) FROM region AS r JOIN nation AS n ON r.r_regionkey = n.n_regionkey GROUP BY r.r_name ORDER BY r.r_name": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q045||SELECT COUNT(*) FROM (SELECT c_custkey FROM customer JOIN orders ON c_custkey = o_custkey GROUP BY c_custkey HAVING COUNT(o_orderkey) > 30) AS t": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q045||SELECT COUNT(*) FROM (SELECT c_custkey FROM customer JOIN orders ON c_custkey = o_custkey GROUP BY c_custkey HAVING COUNT(DISTINCT o_orderkey) > 30) AS t": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q046||SELECT ROUND(CAST(AVG(l_shipdate - o_orderdate) AS DECIMAL), 2) AS avg_days FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1997-01-01' AS DATE) AND o_orderdate <= CAST('1997-12-31' AS DATE)": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q046||SELECT ROUND(CAST(AVG(l_shipdate - o_orderdate) AS DECIMAL), 2) AS avg_days FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE EXTRACT(YEAR FROM o_orderdate) = 1997": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q046||SELECT ROUND(CAST(AVG(l_shipdate - o_orderdate) AS DECIMAL), 2) FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1997-01-01' AS DATE) AND o_orderdate <= CAST('1997-12-31' AS DATE)": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q046||SELECT ROUND(CAST(AVG(l.l_shipdate - o.o_orderdate) AS DECIMAL), 2) AS avg_days FROM orders AS o JOIN lineitem AS l ON o.o_orderkey = l.l_orderkey WHERE EXTRACT(YEAR FROM o.o_orderdate) = 1997": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q047||SELECT ROUND(CAST(100.0 * SUM(CASE WHEN l_receiptdate > l_commitdate THEN 1 ELSE 0 END) / COUNT(*) AS DECIMAL), 2) AS late_shipping_percentage FROM lineitem WHERE l_shipdate >= CAST('1995-01-01' AS DATE) AND l_shipdate < CAST('1996-01-01' AS DATE)": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q047||SELECT ROUND(CAST(100.0 * SUM(CASE WHEN l_receiptdate > l_commitdate THEN 1 ELSE 0 END) / COUNT(*) AS DECIMAL), 2) AS late_shipment_percentage FROM lineitem WHERE l_shipdate >= CAST('1995-01-01' AS DATE) AND l_shipdate < CAST('1996-01-01' AS DATE)": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q048||SELECT ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS net_revenue FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN customer ON o_custkey = c_custkey JOIN nation AS cn ON c_nationkey = cn.n_nationkey JOIN region AS cr ON cn.n_regionkey = cr.r_regionkey JOIN supplier ON l_suppkey = s_suppkey JOIN nation AS sn ON s_nationkey = sn.n_nationkey JOIN region AS sr ON sn.n_regionkey = sr.r_regionkey WHERE o_orderdate >= CAST('1994-01-01' AS DATE) AND o_orderdate < CAST('1995-01-01' AS DATE) AND l_returnflag <> 'R' AND cr.r_name = 'AMERICA' AND sr.r_name = 'ASIA'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q048||SELECT ROUND(SUM(l_extendedprice * (1 - l_discount)), 2) AS net_revenue FROM orders, lineitem, customer, nation AS n_cust, region AS r_cust, supplier, nation AS n_supp, region AS r_supp WHERE o_orderkey = l_orderkey AND o_custkey = c_custkey AND c_nationkey = n_cust.n_nationkey AND n_cust.n_regionkey = r_cust.r_regionkey AND l_suppkey = s_suppkey AND s_nationkey = n_supp.n_nationkey AND n_supp.n_regionkey = r_supp.r_regionkey AND o_orderdate >= CAST('1994-01-01' AS DATE) AND o_orderdate < CAST('1995-01-01' AS DATE) AND r_cust.r_name = 'AMERICA' AND r_supp.r_name = 'ASIA' AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q048||SELECT ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS net_revenue FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN customer ON o_custkey = c_custkey JOIN nation AS cn ON c_nationkey = cn.n_nationkey JOIN region AS cr ON cn.n_regionkey = cr.r_regionkey JOIN supplier ON l_suppkey = s_suppkey JOIN nation AS sn ON s_nationkey = sn.n_nationkey JOIN region AS sr ON sn.n_regionkey = sr.r_regionkey WHERE o_orderdate >= '1994-01-01' AND o_orderdate < '1995-01-01' AND l_returnflag <> 'R' AND cr.r_name = 'AMERICA' AND sr.r_name = 'ASIA'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q048||SELECT ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS net_revenue FROM orders JOIN customer ON o_custkey = c_custkey JOIN nation AS cn ON c_nationkey = cn.n_nationkey JOIN region AS cr ON cn.n_regionkey = cr.r_regionkey JOIN lineitem ON o_orderkey = l_orderkey JOIN supplier ON l_suppkey = s_suppkey JOIN nation AS sn ON s_nationkey = sn.n_nationkey JOIN region AS sr ON sn.n_regionkey = sr.r_regionkey WHERE o_orderdate >= CAST('1994-01-01' AS DATE) AND o_orderdate < CAST('1995-01-01' AS DATE) AND cr.r_name = 'AMERICA' AND sr.r_name = 'ASIA' AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q048||SELECT ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS net_revenue FROM orders JOIN customer ON o_custkey = c_custkey JOIN nation AS cn ON c_nationkey = cn.n_nationkey JOIN region AS cr ON cn.n_regionkey = cr.r_regionkey JOIN lineitem ON o_orderkey = l_orderkey JOIN supplier ON l_suppkey = s_suppkey JOIN nation AS sn ON s_nationkey = sn.n_nationkey JOIN region AS sr ON sn.n_regionkey = sr.r_regionkey WHERE o_orderdate >= '1994-01-01' AND o_orderdate < '1995-01-01' AND l_returnflag <> 'R' AND cr.r_name = 'AMERICA' AND sr.r_name = 'ASIA'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q049||SELECT COUNT(DISTINCT o_orderkey) AS order_count FROM orders JOIN customer ON o_custkey = c_custkey JOIN nation ON c_nationkey = n_nationkey WHERE n_name = 'BRAZIL' AND o_orderdate >= CAST('1995-01-01' AS DATE) AND o_orderdate < CAST('1996-01-01' AS DATE)": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q049||SELECT COUNT(DISTINCT o_orderkey) AS order_count FROM orders JOIN customer ON o_custkey = c_custkey JOIN nation ON c_nationkey = n_nationkey WHERE n_name = 'BRAZIL' AND o_orderdate >= CAST('1995-01-01' AS DATE) AND o_orderdate <= CAST('1995-12-31' AS DATE)": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q049||SELECT COUNT(DISTINCT o_orderkey) AS order_count FROM orders JOIN customer ON o_custkey = c_custkey JOIN nation ON c_nationkey = n_nationkey WHERE n_name = 'BRAZIL' AND EXTRACT(YEAR FROM o_orderdate) = 1995": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q049||SELECT COUNT(DISTINCT o_orderkey) AS order_count FROM orders JOIN customer ON o_custkey = c_custkey JOIN nation ON c_nationkey = n_nationkey JOIN region ON n_regionkey = r_regionkey WHERE n_name = 'BRAZIL' AND o_orderdate >= '1995-01-01' AND o_orderdate <= '1995-12-31'": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q049||SELECT COUNT(DISTINCT o.o_orderkey) FROM orders AS o JOIN customer AS c ON o.o_custkey = c.c_custkey JOIN nation AS n ON c.c_nationkey = n.n_nationkey WHERE n.n_name = 'BRAZIL' AND o.o_orderdate >= CAST('1995-01-01' AS DATE) AND o.o_orderdate <= CAST('1995-12-31' AS DATE)": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q050||SELECT ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS gross_revenue FROM lineitem JOIN orders ON l_orderkey = o_orderkey WHERE o_orderdate >= CAST('1998-01-01' AS DATE) AND o_orderdate < CAST('1999-01-01' AS DATE)": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q050||SELECT ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS gross_revenue FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1998-01-01' AS DATE) AND o_orderdate <= CAST('1998-12-31' AS DATE)": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q051||SELECT ROUND(SUM(l_extendedprice * (1 - l_discount)), 2) AS revenue FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1995-01-01' AS DATE) AND o_orderdate <= CAST('1995-03-31' AS DATE) AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q051||SELECT ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS net_revenue FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1995-01-01' AS DATE) AND o_orderdate <= CAST('1995-03-31' AS DATE) AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q051||SELECT ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS revenue FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1995-01-01' AS DATE) AND o_orderdate <= CAST('1995-03-31' AS DATE) AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q051||SELECT ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS revenue FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1995-01-01' AS DATE) AND o_orderdate < CAST('1995-04-01' AS DATE) AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q052||SELECT o_orderkey FROM orders WHERE EXTRACT(YEAR FROM o_orderdate) = 1996 ORDER BY o_totalprice DESC LIMIT 1": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added"
+  ]
+ },
+ "Q052||SELECT o_orderkey FROM orders WHERE o_orderdate >= '1996-01-01' AND o_orderdate < '1997-01-01' ORDER BY o_totalprice DESC LIMIT 1": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added"
+  ]
+ },
+ "Q053||SELECT COUNT(DISTINCT l_partkey) FROM lineitem JOIN orders ON l_orderkey = o_orderkey WHERE o_orderdate >= CAST('1992-01-01' AS DATE) AND o_orderdate < CAST('1993-01-01' AS DATE)": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q053||SELECT COUNT(DISTINCT l_partkey) FROM lineitem JOIN orders ON l_orderkey = o_orderkey WHERE o_orderdate >= '1992-01-01' AND o_orderdate < '1993-01-01'": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q054||SELECT ROUND(CAST(AVG(o_totalprice) AS DECIMAL), 2) AS average_total_price FROM orders WHERE EXTRACT(YEAR FROM o_orderdate) = 1997 AND o_orderkey IN (SELECT l_orderkey FROM lineitem WHERE l_shipmode = 'RAIL')": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q054||SELECT ROUND(CAST(AVG(o_totalprice) AS DECIMAL), 2) FROM orders WHERE EXTRACT(YEAR FROM o_orderdate) = 1997 AND o_orderkey IN (SELECT l_orderkey FROM lineitem WHERE l_shipmode = 'RAIL')": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q055||SELECT COUNT(*) FROM lineitem WHERE l_quantity > 45": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q056||SELECT l_shipmode, ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS net_revenue FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1994-01-01' AS DATE) AND o_orderdate < CAST('1995-01-01' AS DATE) AND l_returnflag <> 'R' GROUP BY l_shipmode ORDER BY net_revenue DESC": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q056||SELECT l_shipmode, ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS revenue FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1994-01-01' AS DATE) AND o_orderdate < CAST('1995-01-01' AS DATE) AND l_returnflag <> 'R' GROUP BY l_shipmode ORDER BY revenue DESC": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q056||SELECT l_shipmode, ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS revenue FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= '1994-01-01' AND o_orderdate < '1995-01-01' AND l_returnflag <> 'R' GROUP BY l_shipmode ORDER BY revenue DESC": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q057||SELECT COUNT(*) FROM supplier WHERE s_acctbal < 0": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q057||SELECT COUNT(*) AS supplier_count FROM supplier WHERE s_acctbal < 0": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q058||SELECT ROUND(CAST(SUM(l_extendedprice * (1 - l_discount) * l_tax) AS DECIMAL), 2) AS total_tax FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE EXTRACT(YEAR FROM o_orderdate) = 1995 AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q058||SELECT ROUND(CAST(SUM(l_extendedprice * (1 - l_discount) * l_tax) AS DECIMAL), 2) AS total_tax_amount FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1995-01-01' AS DATE) AND o_orderdate <= CAST('1995-12-31' AS DATE) AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q059||SELECT ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS net_revenue FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN customer ON o_custkey = c_custkey WHERE o_orderdate >= CAST('1995-01-01' AS DATE) AND o_orderdate < CAST('1996-01-01' AS DATE) AND l_returnflag <> 'R' AND c_acctbal < 0": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q059||SELECT ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS net_revenue FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN customer ON o_custkey = c_custkey WHERE o_orderdate >= '1995-01-01' AND o_orderdate < '1996-01-01' AND c_acctbal < 0 AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q059||SELECT ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS revenue FROM orders JOIN customer ON o_custkey = c_custkey JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1995-01-01' AS DATE) AND o_orderdate < CAST('1996-01-01' AS DATE) AND c_acctbal < 0 AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q059||SELECT ROUND(CAST(SUM(l.l_extendedprice * (1 - l.l_discount)) AS DECIMAL), 2) AS revenue FROM orders AS o JOIN customer AS c ON o.o_custkey = c.c_custkey JOIN lineitem AS l ON o.o_orderkey = l.l_orderkey WHERE c.c_acctbal < 0 AND o.o_orderdate >= '1995-01-01' AND o.o_orderdate < '1996-01-01' AND l.l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q060||SELECT COUNT(*) FROM (SELECT o_orderkey FROM orders JOIN lineitem ON o_orderkey = l_orderkey GROUP BY o_orderkey HAVING COUNT(*) > 5) AS t": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q060||SELECT COUNT(o_orderkey) FROM (SELECT o_orderkey FROM orders JOIN lineitem ON o_orderkey = l_orderkey GROUP BY o_orderkey HAVING COUNT(l_linenumber) > 5) AS t": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q061||SELECT c.c_name FROM customer AS c JOIN orders AS o ON c.c_custkey = o.o_custkey JOIN lineitem AS l ON o.o_orderkey = l.l_orderkey WHERE o.o_orderdate >= '1997-01-01' AND o.o_orderdate < '1998-01-01' AND l.l_returnflag <> 'R' GROUP BY c.c_custkey, c.c_name ORDER BY SUM(l.l_extendedprice * (1 - l.l_discount)) DESC LIMIT 1": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q061||SELECT c_name FROM customer JOIN orders ON c_custkey = o_custkey JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1997-01-01' AS DATE) AND o_orderdate < CAST('1998-01-01' AS DATE) AND l_returnflag <> 'R' GROUP BY c_custkey, c_name ORDER BY SUM(l_extendedprice * (1 - l_discount)) DESC LIMIT 1": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q061||SELECT c.c_name FROM customer AS c JOIN orders AS o ON c.c_custkey = o.o_custkey JOIN lineitem AS l ON o.o_orderkey = l.l_orderkey WHERE o.o_orderdate >= '1997-01-01' AND o.o_orderdate <= '1997-12-31' AND l.l_returnflag <> 'R' GROUP BY c.c_custkey, c.c_name ORDER BY SUM(l.l_extendedprice * (1 - l.l_discount)) DESC LIMIT 1": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q061||SELECT c_name FROM customer JOIN orders ON c_custkey = o_custkey JOIN lineitem ON o_orderkey = l_orderkey WHERE EXTRACT(YEAR FROM o_orderdate) = 1997 AND l_returnflag <> 'R' GROUP BY c_custkey, c_name ORDER BY SUM(l_extendedprice * (1 - l_discount)) DESC LIMIT 1": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q061||SELECT c.c_name FROM customer AS c JOIN orders AS o ON c.c_custkey = o.o_custkey JOIN lineitem AS l ON o.o_orderkey = l.l_orderkey WHERE o.o_orderdate >= CAST('1997-01-01' AS DATE) AND o.o_orderdate < CAST('1998-01-01' AS DATE) AND l.l_returnflag <> 'R' GROUP BY c.c_custkey, c.c_name ORDER BY SUM(l.l_extendedprice * (1 - l.l_discount)) DESC LIMIT 1": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q062||SELECT n.n_name, ROUND(CAST(SUM(l.l_extendedprice * (1 - l.l_discount)) AS DECIMAL), 2) AS net_revenue FROM nation AS n JOIN customer AS c ON n.n_nationkey = c.c_nationkey JOIN orders AS o ON c.c_custkey = o.o_custkey JOIN lineitem AS l ON o.o_orderkey = l.l_orderkey WHERE o.o_orderdate >= CAST('1993-01-01' AS DATE) AND o.o_orderdate < CAST('1994-01-01' AS DATE) AND l.l_returnflag <> 'R' GROUP BY n.n_name ORDER BY net_revenue DESC LIMIT 1": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q062||SELECT n.n_name AS customer_nation, ROUND(CAST(SUM(l.l_extendedprice * (1 - l.l_discount)) AS DECIMAL), 2) AS revenue FROM customer AS c JOIN nation AS n ON c.c_nationkey = n.n_nationkey JOIN orders AS o ON c.c_custkey = o.o_custkey JOIN lineitem AS l ON o.o_orderkey = l.l_orderkey WHERE o.o_orderdate >= CAST('1993-01-01' AS DATE) AND o.o_orderdate < CAST('1994-01-01' AS DATE) AND l.l_returnflag <> 'R' GROUP BY n.n_name ORDER BY revenue DESC LIMIT 1": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q062||SELECT n.n_name AS customer_nation, ROUND(SUM(l.l_extendedprice * (1 - l.l_discount)), 2) AS net_revenue FROM customer AS c JOIN nation AS n ON c.c_nationkey = n.n_nationkey JOIN orders AS o ON c.c_custkey = o.o_custkey JOIN lineitem AS l ON o.o_orderkey = l.l_orderkey WHERE o.o_orderdate >= '1993-01-01' AND o.o_orderdate < '1994-01-01' AND l.l_returnflag <> 'R' GROUP BY n.n_name ORDER BY net_revenue DESC LIMIT 1": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q062||SELECT n.n_name AS customer_nation, ROUND(CAST(SUM(l.l_extendedprice * (1 - l.l_discount)) AS DECIMAL), 2) AS net_revenue FROM nation AS n JOIN customer AS c ON n.n_nationkey = c.c_nationkey JOIN orders AS o ON c.c_custkey = o.o_custkey JOIN lineitem AS l ON o.o_orderkey = l.l_orderkey WHERE o.o_orderdate >= CAST('1993-01-01' AS DATE) AND o.o_orderdate < CAST('1994-01-01' AS DATE) AND l.l_returnflag <> 'R' GROUP BY n.n_name ORDER BY net_revenue DESC LIMIT 1": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q062||SELECT n.n_name AS customer_nation, ROUND(CAST(SUM(l.l_extendedprice * (1 - l.l_discount)) AS DECIMAL), 2) AS net_revenue FROM customer AS c JOIN nation AS n ON c.c_nationkey = n.n_nationkey JOIN orders AS o ON c.c_custkey = o.o_custkey JOIN lineitem AS l ON o.o_orderkey = l.l_orderkey WHERE o.o_orderdate >= CAST('1993-01-01' AS DATE) AND o.o_orderdate < CAST('1994-01-01' AS DATE) AND l.l_returnflag <> 'R' GROUP BY n.n_name ORDER BY net_revenue DESC LIMIT 1": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q063||SELECT COUNT(o_orderkey) AS order_count FROM orders WHERE o_orderdate = '1995-03-15'": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q064||SELECT AVG(l_quantity) FROM lineitem WHERE l_returnflag = 'R'": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q064||SELECT ROUND(CAST(AVG(l_quantity) AS DECIMAL), 2) AS avg_returned_quantity FROM lineitem WHERE l_returnflag = 'R'": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q064||SELECT ROUND(CAST(AVG(l_quantity) AS DECIMAL), 2) FROM lineitem WHERE l_returnflag = 'R'": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q065||SELECT SUM(l_quantity) AS units_returned FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= '1994-01-01' AND o_orderdate < '1995-01-01' AND l_returnflag = 'R'": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q065||SELECT SUM(l.l_quantity) AS units_returned FROM orders AS o JOIN lineitem AS l ON o.o_orderkey = l.l_orderkey WHERE o.o_orderdate >= '1994-01-01' AND o.o_orderdate < '1995-01-01' AND l.l_returnflag = 'R'": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q065||SELECT SUM(l.l_quantity) AS units_returned FROM orders AS o JOIN lineitem AS l ON o.o_orderkey = l.l_orderkey WHERE o.o_orderdate >= CAST('1994-01-01' AS DATE) AND o.o_orderdate < CAST('1995-01-01' AS DATE) AND l.l_returnflag = 'R'": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q066||SELECT ROUND(SUM(l_extendedprice * (1 - l_discount)) / COUNT(DISTINCT c_custkey), 2) AS avg_revenue_per_customer FROM customer JOIN orders ON c_custkey = o_custkey JOIN lineitem ON o_orderkey = l_orderkey WHERE c_mktsegment = 'FURNITURE' AND o_orderdate >= '1996-01-01' AND o_orderdate < '1997-01-01' AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q066||SELECT ROUND(SUM(l_extendedprice * (1 - l_discount)) / COUNT(DISTINCT c_custkey), 2) AS avg_revenue FROM customer JOIN orders ON c_custkey = o_custkey JOIN lineitem ON o_orderkey = l_orderkey WHERE c_mktsegment = 'FURNITURE' AND o_orderdate >= '1996-01-01' AND o_orderdate < '1997-01-01' AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q066||SELECT ROUND(CAST(SUM(sub.cust_rev) / COUNT(sub.c_custkey) AS DECIMAL), 2) AS average_revenue FROM (SELECT c.c_custkey, SUM(l.l_extendedprice * (1 - l.l_discount)) AS cust_rev FROM customer AS c JOIN orders AS o ON c.c_custkey = o.o_custkey JOIN lineitem AS l ON o.o_orderkey = l.l_orderkey WHERE c.c_mktsegment = 'FURNITURE' AND o.o_orderdate >= CAST('1996-01-01' AS DATE) AND o.o_orderdate < CAST('1997-01-01' AS DATE) GROUP BY c.c_custkey) AS sub": {
+  "flags": [
+   "lint: revenue/units question but the SQL never looks at l_returnflag (returned items counted)",
+   "mutation returned_line_added: answer changed when data that should not matter was added"
+  ],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q066||SELECT ROUND(CAST(SUM(sub.cust_revenue) / COUNT(sub.c_custkey) AS DECIMAL), 2) AS average_revenue FROM (SELECT c.c_custkey, SUM(l.l_extendedprice * (1 - l.l_discount)) AS cust_revenue FROM customer AS c JOIN orders AS o ON c.c_custkey = o.o_custkey JOIN lineitem AS l ON o.o_orderkey = l.l_orderkey WHERE c.c_mktsegment = 'FURNITURE' AND o.o_orderdate >= CAST('1996-01-01' AS DATE) AND o.o_orderdate < CAST('1997-01-01' AS DATE) GROUP BY c.c_custkey) AS sub": {
+  "flags": [
+   "lint: revenue/units question but the SQL never looks at l_returnflag (returned items counted)",
+   "mutation returned_line_added: answer changed when data that should not matter was added"
+  ],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q067||SELECT COUNT(*) FROM part WHERE p_retailprice > 1800": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q068||SELECT p.p_brand, ROUND(CAST(SUM(l.l_extendedprice * (1 - l.l_discount)) AS DECIMAL), 2) AS net_revenue FROM part AS p JOIN lineitem AS l ON p.p_partkey = l.l_partkey JOIN orders AS o ON l.l_orderkey = o.o_orderkey WHERE o.o_orderdate >= '1995-01-01' AND o.o_orderdate < '1996-01-01' AND l.l_returnflag <> 'R' GROUP BY p.p_brand ORDER BY net_revenue DESC LIMIT 3": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q068||SELECT p.p_brand, ROUND(CAST(SUM(l.l_extendedprice * (1 - l.l_discount)) AS DECIMAL), 2) AS revenue FROM part AS p JOIN lineitem AS l ON p.p_partkey = l.l_partkey JOIN orders AS o ON l.l_orderkey = o.o_orderkey WHERE EXTRACT(YEAR FROM o.o_orderdate) = 1995 AND l.l_returnflag <> 'R' GROUP BY p.p_brand ORDER BY revenue DESC LIMIT 3": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q068||SELECT p.p_brand, ROUND(CAST(SUM(l.l_extendedprice * (1 - l.l_discount)) AS DECIMAL), 2) AS net_revenue FROM part AS p JOIN lineitem AS l ON p.p_partkey = l.l_partkey JOIN orders AS o ON l.l_orderkey = o.o_orderkey WHERE o.o_orderdate >= CAST('1995-01-01' AS DATE) AND o.o_orderdate <= CAST('1995-12-31' AS DATE) AND l.l_returnflag <> 'R' GROUP BY p.p_brand ORDER BY net_revenue DESC LIMIT 3": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q068||SELECT p.p_brand, ROUND(CAST(SUM(l.l_extendedprice * (1 - l.l_discount)) AS DECIMAL), 2) AS revenue FROM part AS p JOIN lineitem AS l ON p.p_partkey = l.l_partkey JOIN orders AS o ON o.o_orderkey = l.l_orderkey WHERE EXTRACT(YEAR FROM o.o_orderdate) = 1995 AND l.l_returnflag <> 'R' GROUP BY p.p_brand ORDER BY revenue DESC LIMIT 3": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q068||SELECT p.p_brand, ROUND(CAST(SUM(l.l_extendedprice * (1 - l.l_discount)) AS DECIMAL), 2) AS net_revenue FROM part AS p JOIN lineitem AS l ON p.p_partkey = l.l_partkey JOIN orders AS o ON l.l_orderkey = o.o_orderkey WHERE EXTRACT(YEAR FROM o.o_orderdate) = 1995 AND l.l_returnflag <> 'R' GROUP BY p.p_brand ORDER BY net_revenue DESC LIMIT 3": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q069||SELECT ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS revenue FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN part ON l_partkey = p_partkey WHERE o_orderdate >= '1996-01-01' AND o_orderdate < '1997-01-01' AND l_returnflag <> 'R' AND p_container LIKE 'JUMBO%'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q069||SELECT ROUND(CAST(SUM(l.l_extendedprice * (1 - l.l_discount)) AS DECIMAL), 2) AS revenue FROM orders AS o JOIN lineitem AS l ON o.o_orderkey = l.l_orderkey JOIN part AS p ON l.l_partkey = p.p_partkey WHERE o.o_orderdate >= CAST('1996-01-01' AS DATE) AND o.o_orderdate < CAST('1997-01-01' AS DATE) AND p.p_container LIKE 'JUMBO%' AND l.l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q069||SELECT ROUND(CAST(SUM(l.l_extendedprice * (1 - l.l_discount)) AS DECIMAL), 2) AS revenue FROM orders AS o JOIN lineitem AS l ON o.o_orderkey = l.l_orderkey JOIN part AS p ON l.l_partkey = p.p_partkey WHERE o.o_orderdate >= '1996-01-01' AND o.o_orderdate < '1997-01-01' AND l.l_returnflag <> 'R' AND p.p_container LIKE 'JUMBO%'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q069||SELECT ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS net_revenue FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN part ON l_partkey = p_partkey WHERE o_orderdate >= CAST('1996-01-01' AS DATE) AND o_orderdate < CAST('1997-01-01' AS DATE) AND l_returnflag <> 'R' AND p_container LIKE 'JUMBO %'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q070||SELECT COUNT(*) AS order_count FROM orders WHERE o_orderstatus = 'P'": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q070||SELECT COUNT(o_orderkey) AS order_count FROM orders WHERE o_orderstatus = 'P'": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q071||SELECT EXTRACT(MONTH FROM o_orderdate) AS month_number, ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS net_revenue FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1994-01-01' AS DATE) AND o_orderdate < CAST('1995-01-01' AS DATE) AND l_returnflag <> 'R' GROUP BY EXTRACT(MONTH FROM o_orderdate) ORDER BY net_revenue DESC LIMIT 1": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q071||SELECT EXTRACT(MONTH FROM o_orderdate) AS month_number, ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS revenue FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1994-01-01' AS DATE) AND o_orderdate < CAST('1995-01-01' AS DATE) AND l_returnflag <> 'R' GROUP BY EXTRACT(MONTH FROM o_orderdate) ORDER BY revenue DESC LIMIT 1": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q071||SELECT EXTRACT(MONTH FROM o_orderdate) AS month_number, ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS net_revenue FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1994-01-01' AS DATE) AND o_orderdate <= CAST('1994-12-31' AS DATE) AND l_returnflag <> 'R' GROUP BY EXTRACT(MONTH FROM o_orderdate) ORDER BY net_revenue DESC LIMIT 1": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q072||SELECT ROUND(CAST(100.0 * (SUM(CASE WHEN o_orderdate >= CAST('1994-01-01' AS DATE) AND o_orderdate < CAST('1995-01-01' AS DATE) THEN l_extendedprice * (1 - l_discount) ELSE 0 END) - SUM(CASE WHEN o_orderdate >= CAST('1993-01-01' AS DATE) AND o_orderdate < CAST('1994-01-01' AS DATE) THEN l_extendedprice * (1 - l_discount) ELSE 0 END)) / SUM(CASE WHEN o_orderdate >= CAST('1993-01-01' AS DATE) AND o_orderdate < CAST('1994-01-01' AS DATE) THEN l_extendedprice * (1 - l_discount) ELSE 0 END) AS DECIMAL), 2) AS revenue_growth_percentage FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE l_returnflag <> 'R' AND o_orderdate >= CAST('1993-01-01' AS DATE) AND o_orderdate < CAST('1995-01-01' AS DATE)": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q072||SELECT ROUND(CAST((SUM(CASE WHEN o_orderdate >= '1994-01-01' AND o_orderdate < '1995-01-01' THEN l_extendedprice * (1 - l_discount) ELSE 0 END) - SUM(CASE WHEN o_orderdate >= '1993-01-01' AND o_orderdate < '1994-01-01' THEN l_extendedprice * (1 - l_discount) ELSE 0 END)) * 100.0 / NULLIF(SUM(CASE WHEN o_orderdate >= '1993-01-01' AND o_orderdate < '1994-01-01' THEN l_extendedprice * (1 - l_discount) ELSE 0 END), 0) AS DECIMAL), 2) AS revenue_growth_percentage FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE l_returnflag <> 'R' AND o_orderdate >= '1993-01-01' AND o_orderdate < '1995-01-01'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q072||SELECT ROUND(CAST((SUM(CASE WHEN o_orderdate >= '1994-01-01' AND o_orderdate <= '1994-12-31' THEN l_extendedprice * (1 - l_discount) ELSE 0 END) - SUM(CASE WHEN o_orderdate >= '1993-01-01' AND o_orderdate <= '1993-12-31' THEN l_extendedprice * (1 - l_discount) ELSE 0 END)) * 100.0 / NULLIF(SUM(CASE WHEN o_orderdate >= '1993-01-01' AND o_orderdate <= '1993-12-31' THEN l_extendedprice * (1 - l_discount) ELSE 0 END), 0) AS DECIMAL), 2) AS revenue_growth_percentage FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE l_returnflag <> 'R' AND o_orderdate >= '1993-01-01' AND o_orderdate <= '1994-12-31'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q073||SELECT COUNT(*) FROM (SELECT o_custkey FROM orders WHERE o_orderdate >= '1995-01-01' AND o_orderdate < '1996-01-01' INTERSECT SELECT o_custkey FROM orders WHERE o_orderdate >= '1996-01-01' AND o_orderdate < '1997-01-01') AS t": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q073||SELECT COUNT(*) FROM (SELECT o_custkey FROM orders WHERE o_orderdate >= '1995-01-01' AND o_orderdate <= '1995-12-31' INTERSECT SELECT o_custkey FROM orders WHERE o_orderdate >= '1996-01-01' AND o_orderdate <= '1996-12-31') AS t": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q073||SELECT COUNT(*) FROM (SELECT c_custkey FROM customer JOIN orders ON c_custkey = o_custkey WHERE EXTRACT(YEAR FROM o_orderdate) = 1995 INTERSECT SELECT c_custkey FROM customer JOIN orders ON c_custkey = o_custkey WHERE EXTRACT(YEAR FROM o_orderdate) = 1996) AS t": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q073||SELECT COUNT(DISTINCT c1.c_custkey) AS customer_count FROM customer AS c1 JOIN orders AS o1 ON c1.c_custkey = o1.o_custkey AND o1.o_orderdate >= CAST('1995-01-01' AS DATE) AND o1.o_orderdate <= CAST('1995-12-31' AS DATE) JOIN customer AS c2 ON c1.c_custkey = c2.c_custkey JOIN orders AS o2 ON c2.c_custkey = o2.o_custkey AND o2.o_orderdate >= CAST('1996-01-01' AS DATE) AND o2.o_orderdate <= CAST('1996-12-31' AS DATE)": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q074||SELECT COUNT(DISTINCT c_custkey) FROM customer WHERE c_custkey IN (SELECT o_custkey FROM orders WHERE o_orderdate >= CAST('1997-01-01' AS DATE) AND o_orderdate < CAST('1998-01-01' AS DATE)) AND NOT c_custkey IN (SELECT o_custkey FROM orders WHERE o_orderdate >= CAST('1998-01-01' AS DATE) AND o_orderdate < CAST('1999-01-01' AS DATE))": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q074||SELECT COUNT(DISTINCT c.c_custkey) FROM customer AS c WHERE EXISTS(SELECT 1 FROM orders AS o WHERE o.o_custkey = c.c_custkey AND o.o_orderdate >= '1997-01-01' AND o.o_orderdate <= '1997-12-31') AND NOT EXISTS(SELECT 1 FROM orders AS o WHERE o.o_custkey = c.c_custkey AND o.o_orderdate >= '1998-01-01' AND o.o_orderdate <= '1998-12-31')": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q074||SELECT COUNT(DISTINCT c_custkey) FROM customer WHERE c_custkey IN (SELECT o_custkey FROM orders WHERE EXTRACT(YEAR FROM o_orderdate) = 1997) AND NOT c_custkey IN (SELECT o_custkey FROM orders WHERE EXTRACT(YEAR FROM o_orderdate) = 1998)": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q074||SELECT COUNT(DISTINCT c_custkey) FROM customer WHERE c_custkey IN (SELECT o_custkey FROM orders WHERE o_orderdate >= '1997-01-01' AND o_orderdate <= '1997-12-31') AND NOT c_custkey IN (SELECT o_custkey FROM orders WHERE o_orderdate >= '1998-01-01' AND o_orderdate <= '1998-12-31')": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q074||SELECT COUNT(DISTINCT c_custkey) FROM customer WHERE EXISTS(SELECT 1 FROM orders WHERE orders.o_custkey = customer.c_custkey AND EXTRACT(YEAR FROM orders.o_orderdate) = 1997) AND NOT EXISTS(SELECT 1 FROM orders WHERE orders.o_custkey = customer.c_custkey AND EXTRACT(YEAR FROM orders.o_orderdate) = 1998)": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q075||SELECT COUNT(DISTINCT s.s_suppkey) FROM supplier AS s JOIN lineitem AS l ON s.s_suppkey = l.l_suppkey JOIN orders AS o ON l.l_orderkey = o.o_orderkey JOIN customer AS c ON o.o_custkey = c.c_custkey JOIN nation AS n ON c.c_nationkey = n.n_nationkey WHERE n.n_name = 'CANADA' AND o.o_orderdate >= CAST('1995-01-01' AS DATE) AND o.o_orderdate <= CAST('1995-12-31' AS DATE)": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q075||SELECT COUNT(DISTINCT s.s_suppkey) AS distinct_suppliers FROM supplier AS s JOIN lineitem AS l ON s.s_suppkey = l.l_suppkey JOIN orders AS o ON l.l_orderkey = o.o_orderkey JOIN customer AS c ON o.o_custkey = c.c_custkey JOIN nation AS cn ON c.c_nationkey = cn.n_nationkey WHERE cn.n_name = 'CANADA' AND o.o_orderdate >= CAST('1995-01-01' AS DATE) AND o.o_orderdate < CAST('1996-01-01' AS DATE)": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q075||SELECT COUNT(DISTINCT s.s_suppkey) FROM supplier AS s JOIN lineitem AS l ON s.s_suppkey = l.l_suppkey JOIN orders AS o ON l.l_orderkey = o.o_orderkey JOIN customer AS c ON o.o_custkey = c.c_custkey JOIN nation AS cn ON c.c_nationkey = cn.n_nationkey WHERE cn.n_name = 'CANADA' AND o.o_orderdate >= CAST('1995-01-01' AS DATE) AND o.o_orderdate < CAST('1996-01-01' AS DATE)": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q075||SELECT COUNT(DISTINCT s.s_suppkey) AS supplier_count FROM supplier AS s JOIN lineitem AS l ON s.s_suppkey = l.l_suppkey JOIN orders AS o ON l.l_orderkey = o.o_orderkey JOIN customer AS c ON o.o_custkey = c.c_custkey JOIN nation AS n ON c.c_nationkey = n.n_nationkey WHERE n.n_name = 'CANADA' AND o.o_orderdate >= CAST('1995-01-01' AS DATE) AND o.o_orderdate <= CAST('1995-12-31' AS DATE)": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q075||SELECT COUNT(DISTINCT s.s_suppkey) FROM supplier AS s JOIN lineitem AS l ON s.s_suppkey = l.l_suppkey JOIN orders AS o ON l.l_orderkey = o.o_orderkey JOIN customer AS c ON o.o_custkey = c.c_custkey JOIN nation AS n ON c.c_nationkey = n.n_nationkey WHERE n.n_name = 'CANADA' AND o.o_orderdate >= '1995-01-01' AND o.o_orderdate <= '1995-12-31'": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q076||SELECT SUM(l.l_quantity) AS units_sold FROM lineitem AS l JOIN part AS p ON l.l_partkey = p.p_partkey JOIN orders AS o ON l.l_orderkey = o.o_orderkey JOIN customer AS c ON o.o_custkey = c.c_custkey WHERE p.p_size = 50 AND c.c_mktsegment = 'MACHINERY' AND l.l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q076||SELECT SUM(l_quantity) AS units_sold FROM lineitem JOIN part ON l_partkey = p_partkey JOIN orders ON l_orderkey = o_orderkey JOIN customer ON o_custkey = c_custkey WHERE p_size = 50 AND c_mktsegment = 'MACHINERY' AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q076||SELECT SUM(l_quantity) FROM lineitem JOIN part ON l_partkey = p_partkey JOIN orders ON l_orderkey = o_orderkey JOIN customer ON o_custkey = c_custkey WHERE p_size = 50 AND c_mktsegment = 'MACHINERY' AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q077||SELECT ROUND(CAST(AVG(ps_supplycost) AS DECIMAL), 2) FROM partsupp JOIN supplier ON ps_suppkey = s_suppkey JOIN nation ON s_nationkey = n_nationkey WHERE n_name = 'INDIA'": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q077||SELECT ROUND(CAST(AVG(ps.ps_supplycost) AS DECIMAL), 2) FROM partsupp AS ps JOIN supplier AS s ON ps.ps_suppkey = s.s_suppkey JOIN nation AS n ON s.s_nationkey = n.n_nationkey WHERE n.n_name = 'INDIA'": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q078||SELECT ROUND(SUM(o_totalprice), 2) AS total_order_value FROM orders WHERE EXTRACT(YEAR FROM o_orderdate) = 1994 AND EXISTS(SELECT 1 FROM lineitem WHERE l_orderkey = o_orderkey AND l_returnflag = 'R')": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q078||SELECT ROUND(SUM(o_totalprice), 2) AS total_order_value FROM orders WHERE EXTRACT(YEAR FROM o_orderdate) = 1994 AND o_orderkey IN (SELECT l_orderkey FROM lineitem WHERE l_returnflag = 'R')": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q078||SELECT ROUND(SUM(o_totalprice), 2) AS total_order_value FROM orders WHERE EXTRACT(YEAR FROM o_orderdate) = 1994 AND o_orderkey IN (SELECT DISTINCT l_orderkey FROM lineitem WHERE l_returnflag = 'R')": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q079||SELECT COUNT(*) FROM (SELECT l_orderkey FROM lineitem GROUP BY l_orderkey HAVING COUNT(*) = SUM(CASE WHEN l_returnflag = 'R' THEN 1 ELSE 0 END)) AS t": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q079||SELECT COUNT(*) FROM (SELECT o_orderkey FROM orders JOIN lineitem ON o_orderkey = l_orderkey GROUP BY o_orderkey HAVING COUNT(*) = SUM(CASE WHEN l_returnflag = 'R' THEN 1 ELSE 0 END)) AS t": {
+  "flags": [
+   "lint: counting rows after joining lineitem; orders are counted once per line"
+  ],
+  "invariants": [
+   "duplicate_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q080||SELECT ROUND(CAST(SUM(l_extendedprice * l_discount) AS DECIMAL), 2) AS total_discount_amount FROM lineitem WHERE l_returnflag = 'R'": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q080||SELECT ROUND(CAST(SUM(l_extendedprice * l_discount) AS DECIMAL), 2) AS total_returned_discount FROM lineitem WHERE l_returnflag = 'R'": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q081||SELECT ROUND(SUM(l_extendedprice * (1 - l_discount)), 2) AS net_revenue FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1995-01-01' AS DATE) AND o_orderdate < CAST('1996-01-01' AS DATE) AND o_orderpriority IN ('1-URGENT', '2-HIGH') AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q081||SELECT ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS revenue FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1995-01-01' AS DATE) AND o_orderdate < CAST('1996-01-01' AS DATE) AND o_orderpriority IN ('1-URGENT', '2-HIGH') AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q081||SELECT ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS net_revenue FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1995-01-01' AS DATE) AND o_orderdate <= CAST('1995-12-31' AS DATE) AND o_orderpriority IN ('1-URGENT', '2-HIGH') AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q082||SELECT ROUND(CAST(PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY o_totalprice) AS DECIMAL), 2) AS median_total_price FROM orders WHERE o_orderdate >= CAST('1996-01-01' AS DATE) AND o_orderdate < CAST('1997-01-01' AS DATE)": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q082||SELECT ROUND(CAST(PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY o_totalprice) AS DECIMAL), 2) AS median_total_price FROM orders WHERE o_orderdate >= '1996-01-01' AND o_orderdate < '1997-01-01'": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q082||SELECT PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY o_totalprice) AS median_total_price FROM orders WHERE o_orderdate >= CAST('1996-01-01' AS DATE) AND o_orderdate <= CAST('1996-12-31' AS DATE)": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q082||SELECT CAST(PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY o_totalprice) AS DECIMAL(18, 2)) FROM orders WHERE o_orderdate >= CAST('1996-01-01' AS DATE) AND o_orderdate < CAST('1997-01-01' AS DATE)": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q082||SELECT ROUND(CAST(PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY o_totalprice) AS DECIMAL), 2) FROM orders WHERE o_orderdate >= '1996-01-01' AND o_orderdate < '1997-01-01'": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q083||SELECT p_type, ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS revenue FROM lineitem JOIN part ON l_partkey = p_partkey JOIN orders ON l_orderkey = o_orderkey WHERE o_orderdate >= CAST('1994-01-01' AS DATE) AND o_orderdate < CAST('1995-01-01' AS DATE) AND l_returnflag <> 'R' GROUP BY p_type ORDER BY revenue DESC LIMIT 1": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q083||SELECT p_type FROM part JOIN lineitem ON p_partkey = l_partkey JOIN orders ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1994-01-01' AS DATE) AND o_orderdate < CAST('1995-01-01' AS DATE) AND l_returnflag <> 'R' GROUP BY p_type ORDER BY SUM(l_extendedprice * (1 - l_discount)) DESC LIMIT 1": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q083||SELECT p.p_type, ROUND(CAST(SUM(l.l_extendedprice * (1 - l.l_discount)) AS DECIMAL), 2) AS net_revenue FROM part AS p JOIN lineitem AS l ON p.p_partkey = l.l_partkey JOIN orders AS o ON o.o_orderkey = l.l_orderkey WHERE o.o_orderdate >= CAST('1994-01-01' AS DATE) AND o.o_orderdate < CAST('1995-01-01' AS DATE) AND l.l_returnflag <> 'R' GROUP BY p.p_type ORDER BY net_revenue DESC LIMIT 1": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q083||SELECT p_type, ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS net_revenue FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN part ON l_partkey = p_partkey WHERE o_orderdate >= CAST('1994-01-01' AS DATE) AND o_orderdate < CAST('1995-01-01' AS DATE) AND l_returnflag <> 'R' GROUP BY p_type ORDER BY net_revenue DESC LIMIT 1": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q083||SELECT p_type, ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS net_revenue FROM part JOIN lineitem ON p_partkey = l_partkey JOIN orders ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1994-01-01' AS DATE) AND o_orderdate < CAST('1995-01-01' AS DATE) AND l_returnflag <> 'R' GROUP BY p_type ORDER BY net_revenue DESC LIMIT 1": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q084||SELECT r.r_name, COUNT(DISTINCT c.c_custkey) FROM region AS r JOIN nation AS n ON r.r_regionkey = n.n_regionkey JOIN customer AS c ON n.n_nationkey = c.c_nationkey GROUP BY r.r_name ORDER BY r.r_name": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q084||SELECT r.r_name, COUNT(DISTINCT c.c_custkey) AS customer_count FROM region AS r JOIN nation AS n ON r.r_regionkey = n.n_regionkey JOIN customer AS c ON n.n_nationkey = c.c_nationkey GROUP BY r.r_name ORDER BY r.r_name": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q085||SELECT COUNT(o_orderkey) AS order_count FROM orders WHERE o_totalprice > 300000": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q085||SELECT COUNT(o_orderkey) AS order_count FROM orders WHERE o_totalprice > 300000.00": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q086||SELECT SUM(ps_availqty) FROM partsupp JOIN part ON ps_partkey = p_partkey WHERE p_mfgr = 'Manufacturer#3'": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q086||SELECT SUM(ps_availqty) AS total_available_quantity FROM partsupp JOIN part ON ps_partkey = p_partkey WHERE p_mfgr = 'Manufacturer#3'": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q087||SELECT ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS net_revenue FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN customer ON o_custkey = c_custkey JOIN supplier ON l_suppkey = s_suppkey WHERE EXTRACT(YEAR FROM o_orderdate) = 1996 AND l_returnflag <> 'R' AND c_nationkey = s_nationkey": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q087||SELECT ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS net_revenue FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN customer ON o_custkey = c_custkey JOIN supplier ON l_suppkey = s_suppkey WHERE o_orderdate >= '1996-01-01' AND o_orderdate < '1997-01-01' AND l_returnflag <> 'R' AND c_nationkey = s_nationkey": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q087||SELECT ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS revenue FROM orders JOIN customer ON o_custkey = c_custkey JOIN lineitem ON o_orderkey = l_orderkey JOIN supplier ON l_suppkey = s_suppkey WHERE o_orderdate >= '1996-01-01' AND o_orderdate < '1997-01-01' AND l_returnflag <> 'R' AND c_nationkey = s_nationkey": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q087||SELECT ROUND(SUM(l_extendedprice * (1 - l_discount)), 2) AS net_revenue FROM orders JOIN customer ON o_custkey = c_custkey JOIN lineitem ON o_orderkey = l_orderkey JOIN supplier ON l_suppkey = s_suppkey WHERE o_orderdate >= '1996-01-01' AND o_orderdate < '1997-01-01' AND l_returnflag <> 'R' AND c_nationkey = s_nationkey": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q088||SELECT o_orderstatus, COUNT(DISTINCT o_orderkey) AS order_count FROM orders GROUP BY o_orderstatus ORDER BY o_orderstatus": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q088||SELECT o_orderstatus, COUNT(o_orderkey) AS order_count FROM orders GROUP BY o_orderstatus ORDER BY o_orderstatus": {
+  "flags": [],
+  "invariants": [
+   "duplicate_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q089||SELECT COUNT(*) FROM lineitem WHERE l_shipdate >= CAST('1996-12-01' AS DATE) AND l_shipdate < CAST('1997-01-01' AS DATE)": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q090||SELECT ROUND(SUM(l_extendedprice), 2) AS list_value FROM orders, lineitem WHERE o_orderkey = l_orderkey AND o_orderdate >= CAST('1992-01-01' AS DATE) AND o_orderdate < CAST('1993-01-01' AS DATE)": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q090||SELECT ROUND(SUM(l_extendedprice), 2) AS list_value FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1992-01-01' AS DATE) AND o_orderdate < CAST('1993-01-01' AS DATE)": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q090||SELECT ROUND(SUM(l_extendedprice), 2) AS total_list_value FROM lineitem JOIN orders ON l_orderkey = o_orderkey WHERE EXTRACT(YEAR FROM o_orderdate) = 1992": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q091||SELECT COUNT(DISTINCT c.c_custkey) AS customer_count FROM customer AS c JOIN orders AS o ON c.c_custkey = o.o_custkey JOIN lineitem AS l ON o.o_orderkey = l.l_orderkey WHERE l.l_returnflag = 'R'": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q091||SELECT COUNT(DISTINCT c_custkey) FROM customer JOIN orders ON c_custkey = o_custkey JOIN lineitem ON o_orderkey = l_orderkey WHERE l_returnflag = 'R'": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q091||SELECT COUNT(DISTINCT c.c_custkey) FROM customer AS c JOIN orders AS o ON c.c_custkey = o.o_custkey JOIN lineitem AS l ON o.o_orderkey = l.l_orderkey WHERE l.l_returnflag = 'R'": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q091||SELECT COUNT(DISTINCT c_custkey) AS customer_count FROM customer JOIN orders ON c_custkey = o_custkey JOIN lineitem ON o_orderkey = l_orderkey WHERE l_returnflag = 'R'": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q092||SELECT ROUND(CAST(AVG(c_acctbal) AS DECIMAL), 2) AS avg_acctbal FROM customer WHERE NOT c_custkey IN (SELECT o_custkey FROM orders)": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q092||SELECT ROUND(CAST(AVG(c_acctbal) AS DECIMAL), 2) FROM customer WHERE NOT c_custkey IN (SELECT o_custkey FROM orders)": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q092||SELECT ROUND(CAST(AVG(c_acctbal) AS DECIMAL), 2) FROM customer WHERE NOT EXISTS(SELECT 1 FROM orders WHERE o_custkey = c_custkey)": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q093||SELECT ROUND(CAST(100.0 * SUM(CASE WHEN o_orderpriority = '1-URGENT' THEN 1 ELSE 0 END) / COUNT(*) AS DECIMAL), 2) AS urgent_percentage FROM orders WHERE o_orderdate >= CAST('1996-01-01' AS DATE) AND o_orderdate < CAST('1997-01-01' AS DATE)": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q093||SELECT ROUND(CAST(100.0 * SUM(CASE WHEN o_orderpriority = '1-URGENT' THEN 1 ELSE 0 END) / COUNT(*) AS DECIMAL), 2) AS percentage FROM orders WHERE o_orderdate >= '1996-01-01' AND o_orderdate < '1997-01-01'": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q094||SELECT ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS revenue FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN customer ON o_custkey = c_custkey JOIN nation ON c_nationkey = nation.n_nationkey JOIN region ON nation.n_regionkey = region.r_regionkey WHERE region.r_name = 'MIDDLE EAST' AND o_orderdate >= CAST('1993-01-01' AS DATE) AND o_orderdate < CAST('1994-01-01' AS DATE) AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q094||SELECT ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS net_revenue FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN customer ON o_custkey = c_custkey JOIN nation ON c_nationkey = n_nationkey JOIN region ON n_regionkey = r_regionkey WHERE r_name = 'MIDDLE EAST' AND o_orderdate >= CAST('1993-01-01' AS DATE) AND o_orderdate < CAST('1994-01-01' AS DATE) AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q094||SELECT ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS net_revenue FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN customer ON o_custkey = c_custkey JOIN nation ON c_nationkey = n_nationkey JOIN region ON n_regionkey = r_regionkey WHERE r_name = 'MIDDLE EAST' AND o_orderdate >= '1993-01-01' AND o_orderdate < '1994-01-01' AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q094||SELECT ROUND(SUM(l_extendedprice * (1 - l_discount)), 2) AS net_revenue FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN customer ON o_custkey = c_custkey JOIN nation ON c_nationkey = n_nationkey JOIN region ON n_regionkey = r_regionkey WHERE r_name = 'MIDDLE EAST' AND o_orderdate >= '1993-01-01' AND o_orderdate < '1994-01-01' AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q095||SELECT COUNT(*) FROM (SELECT n_nationkey FROM customer JOIN nation ON c_nationkey = n_nationkey GROUP BY n_nationkey HAVING COUNT(c_custkey) > 600) AS sub": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q095||SELECT COUNT(*) FROM (SELECT n_name FROM customer JOIN nation ON c_nationkey = n_nationkey GROUP BY n_nationkey, n_name HAVING COUNT(c_custkey) > 600) AS t": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q095||SELECT COUNT(*) FROM (SELECT n_name FROM customer JOIN nation ON c_nationkey = n_nationkey GROUP BY n_name HAVING COUNT(c_custkey) > 600) AS t": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q095||SELECT COUNT(*) FROM (SELECT n.n_name FROM nation AS n JOIN customer AS c ON n.n_nationkey = c.c_nationkey GROUP BY n.n_nationkey, n.n_name HAVING COUNT(c.c_custkey) > 600) AS t": {
+  "flags": [],
+  "invariants": []
+ },
+ "Q096||SELECT ROUND(CAST(SUM(l.l_quantity) AS DECIMAL) / CAST(COUNT(DISTINCT o.o_orderkey) AS DECIMAL), 2) AS avg_units_per_order FROM orders AS o JOIN lineitem AS l ON o.o_orderkey = l.l_orderkey WHERE o.o_orderdate >= CAST('1994-01-01' AS DATE) AND o.o_orderdate < CAST('1995-01-01' AS DATE) AND l.l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q096||SELECT ROUND(SUM(l_quantity) / COUNT(DISTINCT o_orderkey), 2) FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1994-01-01' AS DATE) AND o_orderdate < CAST('1995-01-01' AS DATE) AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q096||SELECT ROUND(CAST(SUM(l_quantity) AS DECIMAL) / CAST(COUNT(DISTINCT o_orderkey) AS DECIMAL), 2) AS avg_units_sold_per_order FROM orders JOIN lineitem ON o_orderkey = l_orderkey WHERE o_orderdate >= '1994-01-01' AND o_orderdate < '1995-01-01' AND l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q096||SELECT ROUND(SUM(l.l_quantity) / COUNT(DISTINCT o.o_orderkey), 2) AS avg_units_sold_per_order FROM orders AS o JOIN lineitem AS l ON o.o_orderkey = l.l_orderkey WHERE o.o_orderdate >= CAST('1994-01-01' AS DATE) AND o.o_orderdate < CAST('1995-01-01' AS DATE) AND l.l_returnflag <> 'R'": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q097||SELECT r_name, ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS revenue FROM region JOIN nation ON r_regionkey = n_regionkey JOIN supplier ON n_nationkey = s_nationkey JOIN lineitem ON s_suppkey = l_suppkey JOIN orders ON o_orderkey = l_orderkey WHERE EXTRACT(YEAR FROM o_orderdate) = 1995 AND l_returnflag <> 'R' GROUP BY r_name ORDER BY revenue DESC LIMIT 1": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q097||SELECT r.r_name AS region_name, ROUND(CAST(SUM(l.l_extendedprice * (1 - l.l_discount)) AS DECIMAL), 2) AS net_revenue FROM region AS r JOIN nation AS n ON r.r_regionkey = n.n_regionkey JOIN supplier AS s ON n.n_nationkey = s.s_nationkey JOIN lineitem AS l ON s.s_suppkey = l.l_suppkey JOIN orders AS o ON l.l_orderkey = o.o_orderkey WHERE o.o_orderdate >= CAST('1995-01-01' AS DATE) AND o.o_orderdate < CAST('1996-01-01' AS DATE) AND l.l_returnflag <> 'R' GROUP BY r.r_name ORDER BY net_revenue DESC LIMIT 1": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q097||SELECT r_name, ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS net_revenue FROM region JOIN nation ON r_regionkey = n_regionkey JOIN supplier ON n_nationkey = s_nationkey JOIN lineitem ON s_suppkey = l_suppkey JOIN orders ON o_orderkey = l_orderkey WHERE o_orderdate >= CAST('1995-01-01' AS DATE) AND o_orderdate < CAST('1996-01-01' AS DATE) AND l_returnflag <> 'R' GROUP BY r_name ORDER BY net_revenue DESC LIMIT 1": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q097||SELECT r_name, ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS net_revenue FROM region JOIN nation ON r_regionkey = n_regionkey JOIN supplier ON n_nationkey = s_nationkey JOIN lineitem ON s_suppkey = l_suppkey JOIN orders ON o_orderkey = l_orderkey WHERE o_orderdate >= '1995-01-01' AND o_orderdate <= '1995-12-31' AND l_returnflag <> 'R' GROUP BY r_name ORDER BY net_revenue DESC LIMIT 1": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q098||SELECT COUNT(*) FROM lineitem WHERE l_discount = 0.10": {
+  "flags": [],
+  "invariants": [
+   "extra_partsupp_added"
+  ]
+ },
+ "Q099||SELECT EXTRACT(YEAR FROM o.o_orderdate) AS o_year, ROUND(CAST(SUM(l.l_extendedprice * (1 - l.l_discount)) AS DECIMAL), 2) AS revenue FROM customer AS c JOIN orders AS o ON c.c_custkey = o.o_custkey JOIN lineitem AS l ON o.o_orderkey = l.l_orderkey WHERE c.c_mktsegment = 'BUILDING' AND l.l_returnflag <> 'R' AND o.o_orderdate >= CAST('1992-01-01' AS DATE) AND o.o_orderdate <= CAST('1998-12-31' AS DATE) GROUP BY EXTRACT(YEAR FROM o.o_orderdate) ORDER BY o_year": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ },
+ "Q099||SELECT EXTRACT(YEAR FROM o_orderdate) AS o_year, ROUND(CAST(SUM(l_extendedprice * (1 - l_discount)) AS DECIMAL), 2) AS revenue FROM customer JOIN orders ON c_custkey = o_custkey JOIN lineitem ON o_orderkey = l_orderkey WHERE c_mktsegment = 'BUILDING' AND l_returnflag <> 'R' AND o_orderdate >= CAST('1992-01-01' AS DATE) AND o_orderdate <= CAST('1998-12-31' AS DATE) GROUP BY EXTRACT(YEAR FROM o_orderdate) ORDER BY o_year": {
+  "flags": [],
+  "invariants": [
+   "returned_line_added",
+   "extra_partsupp_added"
+  ]
+ }
+}

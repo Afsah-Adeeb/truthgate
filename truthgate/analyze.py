@@ -47,7 +47,14 @@ def _canon_key(s):
     return (s["canonical_sql"] or "~", s["sample"])
 
 
+def valid(recs: list[dict]) -> list[dict]:
+    """Drop samples where the API call itself failed (rate limit / outage): not the model's answer."""
+    return [r for r in recs if not r.get("gen_error")]
+
+
 def summarize(recs: list[dict]) -> dict:
+    lost = [r for r in recs if r.get("gen_error")]
+    recs = valid(recs)
     qs = by_question(recs)
     n = len(qs)
     k = max(len(v) for v in qs.values())
@@ -56,7 +63,9 @@ def summarize(recs: list[dict]) -> dict:
     out = {"n_questions": n, "k": k,
            "acc_sample0": s0 / n, "acc_sample0_ci": wilson(s0, n),
            "acc_mean": sum(per_q.values()) / n, "acc_mean_ci": bootstrap_ci(list(per_q.values())),
-           "exec_error_rate": sum(not r["exec_ok"] for r in recs) / len(recs)}
+           "exec_error_rate": sum(not r["exec_ok"] for r in recs) / len(recs),
+           "samples_lost_to_api_errors": len(lost),
+           "questions_without_samples": sorted({r["qid"] for r in lost} - set(qs))}
     for split in ("dev", "holdout"):
         vals = [per_q[q] for q, v in qs.items() if v[0]["split"] == split]
         out[f"acc_{split}"] = sum(vals) / len(vals) if vals else None
@@ -75,9 +84,11 @@ def summarize(recs: list[dict]) -> dict:
         votes = {q: vote(v) for q, v in qs.items()}
         vc = sum(x["sample"]["correct"] for x in votes.values())
         # first two samples only: a like-for-like comparison between runs with different k
-        out["same_sql_first2"] = sum(v[0]["sql"] == v[1]["sql"] for v in qs.values()) / n
-        out["same_canonical_first2"] = sum(v[0]["canonical_sql"] == v[1]["canonical_sql"] for v in qs.values()) / n
-        out["same_result_first2"] = sum(result_key(v[0]) == result_key(v[1]) for v in qs.values()) / n
+        pairs = [v for v in qs.values() if len(v) >= 2]
+        out["n_pairs"] = len(pairs)
+        out["same_sql_first2"] = sum(v[0]["sql"] == v[1]["sql"] for v in pairs) / len(pairs)
+        out["same_canonical_first2"] = sum(v[0]["canonical_sql"] == v[1]["canonical_sql"] for v in pairs) / len(pairs)
+        out["same_result_first2"] = sum(result_key(v[0]) == result_key(v[1]) for v in pairs) / len(pairs)
         out.update({"same_sql_all_k": same_raw / n, "same_canonical_all_k": same_canon / n,
                     "same_result_all_k": same_result / n, "questions_flipping": flips,
                     "acc_vote": vc / n, "acc_vote_ci": wilson(vc, n)})
@@ -139,11 +150,12 @@ def guard_metrics(recs: list[dict], cache: dict) -> dict:
     for r in recs:
         if r["exec_ok"] and r["n_rows"] > 0:
             seen[f"{r['qid']}||{r['canonical_sql']}"] = r
-    tp = fn = fp = tn = 0
+    tp = fn = fp = tn = latent = 0
     by_tag = defaultdict(lambda: [0, 0])  # tag -> [caught, wrong]
-    misses = []
+    misses, latent_q, alarm_q = [], [], []
     for key, r in seen.items():
-        flagged = bool(cache[key]["flags"])
+        flags = cache[key]["flags"]
+        flagged = bool(flags)
         if not r["correct"]:
             tp += flagged
             fn += not flagged
@@ -152,21 +164,31 @@ def guard_metrics(recs: list[dict], cache: dict) -> dict:
                 by_tag[t][1] += 1
             if not flagged:
                 misses.append(r["qid"])
+        elif flagged and any(f.startswith("mutation") for f in flags):
+            # Matches gold today, but its answer moved under a data change that leaves the gold answer
+            # unchanged (validate-guard proves gold is invariant). So it diverges from gold on plausible
+            # data: a hidden bug the golden set cannot see, not a false alarm.
+            latent += 1
+            latent_q.append(r["qid"])
+        elif flagged:
+            fp += 1
+            alarm_q.append(r["qid"])
         else:
-            fp += flagged
-            tn += not flagged
-    return {"unique_queries": len(seen), "wrong": tp + fn, "right": fp + tn,
-            "caught": tp, "missed": fn, "false_alarms": fp,
+            tn += 1
+    right = fp + tn + latent
+    return {"unique_queries": len(seen), "wrong": tp + fn, "right": right,
+            "caught": tp, "missed": fn, "latent_bugs": latent, "false_alarms": fp,
             "recall": tp / (tp + fn) if tp + fn else None, "recall_ci": wilson(tp, tp + fn),
-            "false_alarm_rate": fp / (fp + tn) if fp + tn else None, "false_alarm_ci": wilson(fp, fp + tn),
+            "false_alarm_rate": fp / right if right else None, "false_alarm_ci": wilson(fp, right),
             "recall_by_tag": {t: {"caught": c, "wrong": w} for t, (c, w) in sorted(by_tag.items())},
-            "missed_questions": sorted(set(misses))}
+            "missed_questions": sorted(set(misses)), "latent_bug_questions": sorted(set(latent_q)),
+            "false_alarm_questions": sorted(set(alarm_q))}
 
 
 def holdback(recs: list[dict], cache: dict) -> dict:
     """Policy: show an answer only if the voted answer ran, returned rows, passed the guard,
     and at least 3 of 5 samples agree. Otherwise say 'can't verify'."""
-    qs = by_question(recs)
+    qs = by_question(valid(recs))
     shown = shown_correct = 0
     single_shown = single_correct = 0
     for q, v in qs.items():

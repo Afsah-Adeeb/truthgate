@@ -5,8 +5,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 from . import config, db, manifest
-from .compare import results_match
-from .golden import load_expected, load_golden
+from .golden import is_correct, load_golden
 from .llm import LLM
 from .prompts import build_system_prompt
 from .sqlsafe import canonical, check_select_only, execute, rows_hash
@@ -43,8 +42,26 @@ def score_sample(q: dict, sql: str) -> dict:
     rec = {"exec_ok": res["exec_ok"], "exec_error": res["exec_error"], "n_rows": len(res["rows"]),
            "rows_hash": rows_hash(res["rows"]) if res["exec_ok"] else "",
            "rows_preview": res["rows"][:3], "canonical_sql": canonical(sql) if sql else ""}
-    rec["correct"] = bool(res["exec_ok"] and results_match(load_expected(q["id"])["rows"], res["rows"]))
+    rec["correct"] = bool(res["exec_ok"] and is_correct(q["id"], res["rows"]))
     return rec
+
+
+def rescore(run_id: str) -> str:
+    """Re-execute a run's stored SQL against the current answer key (no LLM calls)."""
+    path = config.RUNS_DIR / run_id
+    m, recs = load_run(path)
+    qs = {q["id"]: q for q in load_golden()}
+    for r in recs:
+        if not r.get("gen_error"):
+            r.update(score_sample(qs[r["qid"]], r["sql"]))
+    with open(path / "samples.jsonl", "w", encoding="utf-8") as f:
+        for r in recs:
+            f.write(json.dumps(r, default=str) + "\n")
+    from .golden import expected_hash, golden_hash
+    m["golden_hash"], m["expected_hash"] = golden_hash(), expected_hash()
+    m["rescored_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+    (path / "manifest.json").write_text(json.dumps(m, indent=2), encoding="utf-8")
+    return str(path)
 
 
 def run(config_name: str, k: int = 5, split: str = "all", workers: int = 4, use_cache: bool = True,

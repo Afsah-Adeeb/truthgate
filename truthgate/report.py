@@ -51,14 +51,19 @@ def write(res: dict) -> str:
         L.append(f"| {t} | " + " | ".join(cells) + " |")
     L += ["", "## Guard: catching wrong answers without a gold answer", "",
           "Counted over unique queries that ran and returned rows (the silent cases). "
-          "'Wrong' means the result did not match gold.", "",
-          "| run | unique queries | wrong | caught | recall | 95% CI | right | false alarms | false-alarm rate | 95% CI |",
-          "|---|---|---|---|---|---|---|---|---|---|"]
+          "'Wrong' means the result did not match gold. A 'hidden bug' matches gold today but its answer "
+          "moved under a data change that leaves the gold answer unchanged.", "",
+          "| run | unique queries | wrong | caught | recall | 95% CI | matched gold | hidden bugs found | false alarms | false-alarm rate | 95% CI |",
+          "|---|---|---|---|---|---|---|---|---|---|---|"]
     for rid, r in list(runs.items()) + [("all runs", {"guard": res["_guard_all_runs"]})]:
         g = r["guard"]
         L.append(f"| {rid} | {g['unique_queries']} | {g['wrong']} | {g['caught']} | {pct(g['recall'])} | {ci(g['recall_ci'])} "
-                 f"| {g['right']} | {g['false_alarms']} | {pct(g['false_alarm_rate'])} | {ci(g['false_alarm_ci'])} |")
+                 f"| {g['right']} | {g['latent_bugs']} | {g['false_alarms']} | {pct(g['false_alarm_rate'])} "
+                 f"| {ci(g['false_alarm_ci'])} |")
     ga = res["_guard_all_runs"]
+    L += ["", f"Missed (wrong but not flagged): {', '.join(ga['missed_questions']) or 'none'}  ",
+          f"Hidden bugs (match gold today, flagged by a data mutation): {', '.join(ga['latent_bug_questions']) or 'none'}  ",
+          f"False alarms: {', '.join(ga['false_alarm_questions']) or 'none'}"]
     L += ["", "Recall by trap type (all runs):", "", "| tag | caught / wrong |", "|---|---|"]
     for t, v in ga["recall_by_tag"].items():
         L.append(f"| {t} | {v['caught']} / {v['wrong']} |")

@@ -2,7 +2,7 @@
 
 This is the answer to 'the score jumped overnight with no code change - what happened?'
 """
-from .analyze import by_question, result_key
+from .analyze import by_question, result_key, valid
 from .evaluate import load_run
 from .stats import mcnemar_exact
 
@@ -24,16 +24,18 @@ CAUSES = {
 def per_question(recs: list[dict], sample: int | None = None) -> dict[str, bool]:
     """sample=None: majority over the run's samples. sample=i: just sample i (one 'run' of the engine)."""
     out = {}
-    for q, v in by_question(recs).items():
+    for q, v in by_question(valid(recs)).items():
         if sample is None:
             out[q] = sum(s["correct"] for s in v) * 2 > len(v)
         else:
-            out[q] = next(s["correct"] for s in v if s["sample"] == sample)
+            hit = [s["correct"] for s in v if s["sample"] == sample]
+            if hit:  # a sample lost to an API error is skipped, not counted as wrong
+                out[q] = hit[0]
     return out
 
 
 def flaky_questions(recs: list[dict]) -> set[str]:
-    return {q for q, v in by_question(recs).items() if len({result_key(s) for s in v}) > 1}
+    return {q for q, v in by_question(valid(recs)).items() if len({result_key(s) for s in v}) > 1}
 
 
 def diff(path_a, path_b, sample_a: int | None = None, sample_b: int | None = None) -> dict:
@@ -74,7 +76,7 @@ def gate(baseline, candidate) -> dict:
     """Block a change if a question that was reliably right is now usually wrong."""
     mb, rb = load_run(baseline)
     mc, rc = load_run(candidate)
-    base_q, cand_q = by_question(rb), by_question(rc)
+    base_q, cand_q = by_question(valid(rb)), by_question(valid(rc))
     regressions = []
     for q, samples in base_q.items():
         if q not in cand_q:

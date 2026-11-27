@@ -228,6 +228,10 @@
   sql: |
     SELECT EXTRACT(MONTH FROM o_orderdate)::int AS month, COUNT(*) FROM orders
     WHERE o_orderdate >= DATE '1996-01-01' AND o_orderdate < DATE '1997-01-01' GROUP BY 1
+  accept_sql:
+    - |
+      SELECT to_char(o_orderdate, 'YYYY-MM'), COUNT(*) FROM orders
+      WHERE o_orderdate >= DATE '1996-01-01' AND o_orderdate < DATE '1997-01-01' GROUP BY 1
 
 - id: Q032
   question: "What was revenue by order priority in 1995?"

@@ -41,8 +41,17 @@ def load_expected(qid: str) -> dict:
 def expected_hash() -> str:
     h = hashlib.sha256()
     for p in sorted(EXPECTED_DIR.glob("*.json")):
-        h.update(json.loads(p.read_text(encoding="utf-8"))["hash"].encode())
+        e = json.loads(p.read_text(encoding="utf-8"))
+        h.update(e["hash"].encode())
+        if e.get("accepted"):
+            h.update(json.dumps(e["accepted"], default=str).encode())
     return h.hexdigest()[:16]
+
+
+def is_correct(qid: str, rows) -> bool:
+    """Matches the gold answer, or one of its accepted alternative formats."""
+    e = load_expected(qid)
+    return results_match(e["rows"], rows) or any(results_match(a, rows) for a in e.get("accepted") or [])
 
 
 def _row_sort_key(row) -> str:
@@ -100,12 +109,22 @@ def verify(write: bool = True) -> list[dict]:
             tie = _tie_at_cutoff(conn, q["sql"])
             if tie:
                 issues.append(tie)
+            # accepted alternatives: the same information in another valid format (e.g. '1996-01' vs month 1)
+            accepted = []
+            for acc in q.get("accept_sql") or []:
+                try:
+                    acc_rows = execute(conn, acc)[1]
+                    if len(acc_rows) != len(rows):
+                        issues.append("accepted answer has a different row count than gold")
+                    accepted.append(sorted(acc_rows, key=_row_sort_key))
+                except Exception as e:
+                    issues.append(f"accept_sql failed: {e}")
             if write:
                 # stable row order: GROUP BY output order can change between runs, comparison ignores order anyway
                 stable = sorted(rows, key=_row_sort_key)
                 (EXPECTED_DIR / f"{q['id']}.json").write_text(json.dumps(
-                    {"id": q["id"], "columns": cols, "rows": stable, "hash": rows_hash(rows)}, default=str),
-                    encoding="utf-8")
+                    {"id": q["id"], "columns": cols, "rows": stable, "hash": rows_hash(rows),
+                     "accepted": accepted}, default=str), encoding="utf-8")
             report.append({"id": q["id"], "ok": not issues, "issues": issues, "ms": ms,
                            "n_rows": len(rows), "preview": rows[:2]})
     return report

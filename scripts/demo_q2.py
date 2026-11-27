@@ -14,10 +14,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from truthgate import config, db  # noqa: E402
-from truthgate.compare import results_match  # noqa: E402
 from truthgate.diff import diff, per_question  # noqa: E402
 from truthgate.evaluate import load_run  # noqa: E402
-from truthgate.golden import load_expected  # noqa: E402
+from truthgate.golden import is_correct  # noqa: E402
 from truthgate.sqlsafe import execute, rows_hash  # noqa: E402
 
 BASE = config.RUNS_DIR / "semantic_k5"
@@ -61,7 +60,7 @@ def scenario_b():
                 r = dict(r)
                 try:
                     rows = execute(conn, r["sql"])[1] if r["exec_ok"] else []
-                    r["correct"] = bool(r["exec_ok"] and results_match(load_expected(r["qid"])["rows"], rows))
+                    r["correct"] = bool(r["exec_ok"] and is_correct(r["qid"], rows))
                     r["rows_hash"] = rows_hash(rows)
                 except Exception:
                     r["correct"] = False

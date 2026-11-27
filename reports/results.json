@@ -1,0 +1,223 @@
+{
+  "semantic_k5": {
+    "manifest": {
+      "created_at": "2026-11-28T00:31:46",
+      "git_sha": "37fa3d7",
+      "git_dirty": true,
+      "code_hash": "835b7cac16c74a0a",
+      "config": "semantic",
+      "settings": {
+        "semantic_layer": true,
+        "temperature": null,
+        "seed": null
+      },
+      "k": 5,
+      "split": "all",
+      "model": "gemini-3.5-flash-lite",
+      "served_model_versions": [
+        "gemini-3.5-flash-lite"
+      ],
+      "prompt_hash": "6b5d045228a598c1",
+      "semantic_layer_hash": "66fe4babab149adc",
+      "golden_hash": "2ab3d5750dd19b38",
+      "expected_hash": "054c274c15f32921",
+      "db_snapshot": "c3a041ed933ba624",
+      "versions": {
+        "python": "3.11.6",
+        "google-genai": "3.6.1",
+        "sqlglot": "30.35.0",
+        "psycopg": "3.3.9"
+      },
+      "rescored_at": "2026-11-28T00:35:24"
+    },
+    "summary": {
+      "n_questions": 99,
+      "k": 5,
+      "acc_sample0": 0.9494949494949495,
+      "acc_sample0_ci": [
+        0.887171464182119,
+        0.9782370864433089
+      ],
+      "acc_mean": 0.9555555555555555,
+      "acc_mean_ci": [
+        0.917171717171717,
+        0.985858585858586
+      ],
+      "exec_error_rate": 0.010183299389002037,
+      "samples_lost_to_api_errors": 9,
+      "questions_without_samples": [
+        "Q100"
+      ],
+      "acc_dev": 0.9623188405797102,
+      "n_dev": 69,
+      "acc_dev_ci": [
+        0.9188405797101448,
+        0.9942028985507245
+      ],
+      "acc_holdout": 0.9400000000000001,
+      "n_holdout": 30,
+      "acc_holdout_ci": [
+        0.86,
+        0.9933333333333334
+      ],
+      "by_tag": {
+        "returns": {
+          "n": 41,
+          "acc": 0.9073170731707317
+        },
+        "discount": {
+          "n": 5,
+          "acc": 1.0
+        },
+        "fanout_orders": {
+          "n": 3,
+          "acc": 1.0
+        },
+        "fanout_partsupp": {
+          "n": 1,
+          "acc": 1.0
+        },
+        "distinct": {
+          "n": 8,
+          "acc": 0.95
+        },
+        "anti_join": {
+          "n": 3,
+          "acc": 1.0
+        },
+        "ratio": {
+          "n": 9,
+          "acc": 0.6888888888888889
+        },
+        "date_basis": {
+          "n": 6,
+          "acc": 0.9666666666666667
+        },
+        "top_n": {
+          "n": 14,
+          "acc": 0.9285714285714286
+        },
+        "join": {
+          "n": 7,
+          "acc": 0.9428571428571428
+        },
+        "plain": {
+          "n": 35,
+          "acc": 1.0
+        }
+      },
+      "n_pairs": 99,
+      "same_sql_first2": 0.23232323232323232,
+      "same_canonical_first2": 0.35353535353535354,
+      "same_result_first2": 0.9090909090909091,
+      "same_sql_all_k": 0.06060606060606061,
+      "same_canonical_all_k": 0.1414141414141414,
+      "same_result_all_k": 0.898989898989899,
+      "questions_flipping": 6,
+      "acc_vote": 0.9696969696969697,
+      "acc_vote_ci": [
+        0.9146617688347427,
+        0.9896415481109291
+      ],
+      "gold_review_candidates": [
+        "Q038",
+        "Q096"
+      ]
+    },
+    "guard": {
+      "unique_queries": 275,
+      "wrong": 12,
+      "right": 263,
+      "caught": 1,
+      "missed": 11,
+      "false_alarms": 3,
+      "recall": 0.08333333333333333,
+      "recall_ci": [
+        0.014864709450773478,
+        0.35388592179859524
+      ],
+      "false_alarm_rate": 0.011406844106463879,
+      "false_alarm_ci": [
+        0.003886727215210434,
+        0.03299507832035823
+      ],
+      "recall_by_tag": {
+        "ratio": {
+          "caught": 0,
+          "wrong": 8
+        },
+        "returns": {
+          "caught": 1,
+          "wrong": 12
+        },
+        "top_n": {
+          "caught": 0,
+          "wrong": 3
+        }
+      },
+      "missed_questions": [
+        "Q038",
+        "Q040",
+        "Q096"
+      ]
+    },
+    "holdback": {
+      "n": 99,
+      "vote_guard": {
+        "coverage": 0.9797979797979798,
+        "shown": 97,
+        "acc_when_shown": 0.9690721649484536,
+        "acc_when_shown_ci": [
+          0.9129785098835845,
+          0.989426846635947
+        ]
+      },
+      "single_guard": {
+        "coverage": 0.9797979797979798,
+        "shown": 97,
+        "acc_when_shown": 0.9690721649484536,
+        "acc_when_shown_ci": [
+          0.9129785098835845,
+          0.989426846635947
+        ]
+      }
+    }
+  },
+  "_guard_all_runs": {
+    "unique_queries": 275,
+    "wrong": 12,
+    "right": 263,
+    "caught": 1,
+    "missed": 11,
+    "false_alarms": 3,
+    "recall": 0.08333333333333333,
+    "recall_ci": [
+      0.014864709450773478,
+      0.35388592179859524
+    ],
+    "false_alarm_rate": 0.011406844106463879,
+    "false_alarm_ci": [
+      0.003886727215210434,
+      0.03299507832035823
+    ],
+    "recall_by_tag": {
+      "ratio": {
+        "caught": 0,
+        "wrong": 8
+      },
+      "returns": {
+        "caught": 1,
+        "wrong": 12
+      },
+      "top_n": {
+        "caught": 0,
+        "wrong": 3
+      }
+    },
+    "missed_questions": [
+      "Q038",
+      "Q040",
+      "Q096"
+    ]
+  }
+}
