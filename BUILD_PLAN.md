@@ -63,3 +63,11 @@ gold fixes are logged in `golden/CHANGELOG.md` (honest gold error count).
 - Docker + CI files are not run locally (no Docker on this PC); they run on GitHub Actions after push.
 - Langfuse not wired; traces are local JSONL per run.
 - Mutation guard copies 1 in 7 orders, so very narrow filters can miss it.
+- Gemini free tier: 15 requests/min and 500/day per model. Main run used gemini-3.5-flash-lite's daily
+  quota; comparison runs (schema_only, semantic k=2, temperature 0) ran on gemini-3.1-flash-lite.
+- Guard misses misreadings (wrong denominator Q038/Q096, units vs line items Q040, ship vs order date Q056).
+  Idea, not built: metamorphic checks with an expected direction (e.g. add an order whose lines are all
+  returned: "revenue per order placed" must go down).
+
+## Status (2026-11-28)
+All steps done. Numbers in README.md and reports/RESULTS.md. Not pushed to GitHub yet.

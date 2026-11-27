@@ -8,7 +8,7 @@ from .stats import mcnemar_exact
 
 CAUSES = {
     "model": "a different model name was used",
-    "served_model_versions": "the provider served a different model version under the same name",
+    "served_model_versions": "the model version the provider actually served changed",
     "prompt_hash": "the prompt changed",
     "semantic_layer_hash": "the semantic layer (metric definitions) changed",
     "golden_hash": "the golden set (questions or gold SQL) was edited",

@@ -9,7 +9,99 @@ score moved, and **holds back answers it cannot verify** instead of showing a co
 
 Every number below comes from a real run in `runs/` and is reproduced by `python -m truthgate analyze`.
 
-<!-- RESULTS -->
+## Results (real runs, 95% confidence intervals)
+
+Full tables: [`reports/RESULTS.md`](reports/RESULTS.md). Data: TPC-H, 100 questions (70 dev, 30 holdout).
+
+| What | Result |
+|---|---|
+| Accuracy, main engine (`gemini-3.5-flash-lite` + semantic layer, 99 questions × 5 samples) | **95.6%** [91.7, 98.6] · dev 96.2% · holdout 94.0% · majority vote 97.0% |
+| Semantic layer on vs off (same model, `gemini-3.1-flash-lite`) | **67.0% → 97.0%** · questions involving returns: 33% → 93% · holdout: 56.7% → 93.3% |
+| Guard on the engine without a semantic layer (no gold answer used) | caught **29 of 32** wrong queries (90.6% [75.8, 96.8]), **0** false alarms on the 66 that matched gold |
+| Guard across all runs | caught 30 of 49 wrong queries (61.2%) · false alarms 2 of 447 (0.4%) · **6 hidden bugs** found in queries that matched gold |
+| Hold back what the guard can't verify (no semantic layer) | show all: 67.0% right → show 67% of answers, **94.0% right** [85.6, 97.7] |
+| Same question asked twice, default temperature | same SQL text only **23%** (3.5-lite) / 39% (3.1-lite) · same *result* 91% / 98% |
+| Same question asked twice, temperature 0 + seed (3.1-lite, 70 questions) | same SQL text 100% |
+| Score movement from nondeterminism alone (5 runs, nothing changed) | 95% to 96%, McNemar p = 1.0: noise |
+| Regression gate, model swap (3.5-lite k=5 → 3.1-lite k=2) | accuracy flat at 97.0% → 97.0%, but **gate blocks it**: Q056 was right in 5/5 samples, now wrong |
+
+What these numbers say, honestly:
+- **The semantic layer does most of the work.** Without it the model counts returned items, skips
+  discounts and double counts orders. With it, most remaining errors are misreadings (wrong denominator,
+  units instead of line items, ship date instead of order date). The guard was not built for those and misses them.
+- **The guard is strong on the bug classes it targets and weak elsewhere.** 90.6% recall where the model
+  makes trap errors; about 0 on misreadings. The 49 wrong queries give a wide CI.
+- **"Hidden bugs" are the most useful find.** 6 model queries ignored returns and still matched gold, by
+  luck of the current data: there are no returns in 1996 (Q066), or the top-ranked nation or brand stays the
+  same either way (Q062, Q068). A golden set marks them correct. The data-mutation check shows their answer
+  moves once returns arrive, while the gold answer does not.
+- **Most "nondeterminism" is cosmetic.** The SQL text changes 61–77% of the time, but the result changes
+  2–9% of the time. Measuring SQL text instead of results would overstate the problem.
+- Temperature 0 + seed gave identical SQL here, but only 2 samples in the same hour. Current Claude
+  models do not accept a temperature setting at all, so the engine relies on the cache, canonical SQL
+  and result voting instead.
+
+## Unloq's two questions, answered with code
+
+**1. "A query returns the right columns but sums revenue including returns. How would you catch it automatically?"**
+`python scripts/demo_q1.py`:
+
+```
+=== What was the total revenue in 1997?
+correct SQL  -> 3,088,568,800.50
+buggy SQL    -> 3,088,568,800.50   (same columns, runs cleanly, includes returns)
+golden-set check (compare to the right answer): PASSES - bug invisible
+guard on buggy SQL (no gold answer needed):
+   FLAG lint: revenue/units question but the SQL never looks at l_returnflag (returned items counted)
+   FLAG mutation returned_line_added: answer changed when data that should not matter was added
+guard on correct SQL: no flags
+```
+A golden set alone is not enough: 1997 has no returns yet, so the buggy query matches gold. Two checks
+that need no gold answer catch it. The first reads the SQL tree. The second adds a returned line item
+inside a rolled-back transaction and sees that the "net revenue" moved. Both are validated to raise zero
+flags on all 100 gold queries.
+
+**2. "Your evaluation score jumped overnight with no code change. What happened?"**
+`python scripts/demo_q2.py`. Every run records everything that can move a score, and `diff` names the cause:
+
+```
+A. Nothing changed. Five independent runs of the same engine on the same 100 questions:
+   scores: run 0: 95%, run 1: 95%, run 2: 96%, run 3: 96%, run 4: 96%
+   Nothing in the manifest changed: same code, prompt, model, golden set and data.
+   3 questions flipped (2 fixed, 1 broken); McNemar p = 1.000. 3 of 3 flipped questions are flaky.
+   Verdict: the score moved because the model is nondeterministic. It is noise, not a real change.
+
+B. Same code, same prompt, same SQL. New returns were booked for 1994 orders overnight:
+   score 95% -> 79%
+   What changed underneath:
+     - the data under the golden set changed: c3a041ed933ba624 -> 84d79437a2720089
+   Data or expected answers changed: re-verify the golden set before trusting either score.
+```
+Other causes the manifest catches: the provider serving a different model version under the same name
+(recorded per response), an edited golden set, re-frozen expected answers, a prompt or semantic-layer edit,
+a library upgrade. And a jump that is *too good* is a warning sign. If test questions leaked into prompt
+examples the score would rise for the wrong reason; here a test fails if any golden question appears in the prompt.
+
+## The answer key was wrong too, and that is logged
+
+Gold review flags questions where the model's samples agree with each other but not with gold.
+4 were flagged. 1 was my error: Q031 marked correct month counts wrong because of the label format,
+so an accepted alternative was added. 3 were real model errors (Q038, Q096, Q056) and their gold was kept.
+Three weak questions were fixed before any run (answers of 0, or 5.00% in every slice).
+All of it is in [`golden/CHANGELOG.md`](golden/CHANGELOG.md).
+
+## Limits
+
+- **Small samples, because of the free tier.** Gemini's free tier allows 15 requests per minute and
+  500 per day per model. The main model's daily quota ran out, so the comparison runs use
+  `gemini-3.1-flash-lite`, all on that one model so they compare fairly with each other. 12 samples
+  were lost to quota errors and are excluded, not counted as wrong (Q100 has no sample in the main run).
+- **One clean synthetic dataset.** Real client schemas are messier: more tables, unclear names,
+  NULLs and duplicate entities.
+- **Hand-written guard rules for this schema.** They were written before any model run and not
+  tuned on the results. They do not catch misreadings of the question.
+- **Not wired yet.** The Docker and CI files are written but not run on this machine (no Docker
+  here); they run on GitHub Actions after a push. Langfuse is not connected; traces are per-run JSONL.
 
 ## How it works
 
@@ -88,8 +180,9 @@ python -m truthgate validate-guard                   # guard must not flag gold 
 pytest -q
 python scripts/demo_q1.py                            # Unloq question 1
 python scripts/demo_q2.py                            # Unloq question 2 (needs runs/semantic_k5)
-python scripts/run_evals.py                          # the three benchmark runs (LLM calls)
-python -m truthgate analyze semantic_k5 schema_only_k1 semantic_t0_k2   # writes reports/RESULTS.md
+python scripts/run_evals.py main                     # main run (LLM calls)
+TRUTHGATE_MODEL=gemini-3.1-flash-lite python scripts/run_evals.py lite31   # comparison runs
+python -m truthgate analyze semantic_k5 lite31_schema_only_k1 lite31_semantic_k2 lite31_semantic_t0_k2
 python -m truthgate ask "What was the total revenue in 1994?"
 python -m truthgate serve                            # API docs at http://127.0.0.1:8000/docs
 ```

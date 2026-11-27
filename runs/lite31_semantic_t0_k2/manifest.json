@@ -1,0 +1,29 @@
+{
+  "created_at": "2026-11-28T01:54:52",
+  "git_sha": "b22ce1d",
+  "git_dirty": true,
+  "code_hash": "65eef26bcc78ae83",
+  "config": "semantic_t0",
+  "settings": {
+    "semantic_layer": true,
+    "temperature": 0.0,
+    "seed": 7
+  },
+  "k": 2,
+  "split": "dev",
+  "model": "gemini-3.1-flash-lite",
+  "served_model_versions": [
+    "gemini-3.1-flash-lite"
+  ],
+  "prompt_hash": "6b5d045228a598c1",
+  "semantic_layer_hash": "66fe4babab149adc",
+  "golden_hash": "2ab3d5750dd19b38",
+  "expected_hash": "054c274c15f32921",
+  "db_snapshot": "c3a041ed933ba624",
+  "versions": {
+    "python": "3.11.6",
+    "google-genai": "3.6.1",
+    "sqlglot": "30.35.0",
+    "psycopg": "3.3.9"
+  }
+}

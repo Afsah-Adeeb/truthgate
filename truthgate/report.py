@@ -68,18 +68,21 @@ def write(res: dict) -> str:
     for t, v in ga["recall_by_tag"].items():
         L.append(f"| {t} | {v['caught']} / {v['wrong']} |")
     L += ["", "## Hold back what can't be verified", "",
-          "Policy: show the majority answer only if it ran, returned rows, passed the guard and at least 3 of 5 samples agree.", "",
+          "Policies: *single sample + guard* shows the first answer only if it ran, returned rows and passed the guard. "
+          "*vote + guard + agreement* shows the majority answer only if it also has at least 3 of 5 samples agreeing.", "",
           "| run | policy | answers shown | accuracy when shown | 95% CI |", "|---|---|---|---|---|"]
     for rid, r in runs.items():
         hb = r.get("holdback")
         if not hb:
             continue
         s = r["summary"]
-        L.append(f"| {rid} | always show (vote) | 100% | {pct(s['acc_vote'])} | {ci(s['acc_vote_ci'])} |")
-        L.append(f"| {rid} | vote + guard + agreement | {pct(hb['vote_guard']['coverage'])} | "
-                 f"{pct(hb['vote_guard']['acc_when_shown'])} | {ci(hb['vote_guard']['acc_when_shown_ci'])} |")
+        L.append(f"| {rid} | single sample, always show | 100% | {pct(hb['acc_single_show_all'])} | - |")
         L.append(f"| {rid} | single sample + guard | {pct(hb['single_guard']['coverage'])} | "
                  f"{pct(hb['single_guard']['acc_when_shown'])} | {ci(hb['single_guard']['acc_when_shown_ci'])} |")
+        if hb.get("vote_guard"):
+            L.append(f"| {rid} | majority vote, always show | 100% | {pct(s['acc_vote'])} | {ci(s['acc_vote_ci'])} |")
+            L.append(f"| {rid} | vote + guard + agreement | {pct(hb['vote_guard']['coverage'])} | "
+                     f"{pct(hb['vote_guard']['acc_when_shown'])} | {ci(hb['vote_guard']['acc_when_shown_ci'])} |")
     L += ["", "## Gold answers to re-check", "",
           "Questions where at least 80% of samples agree with each other but not with gold:", ""]
     for rid, r in runs.items():

@@ -133,8 +133,11 @@ def run_guard(all_recs: list[dict], questions: dict[str, str], workers: int = 4)
     def one(item):
         key, r = item
         conn = _conn()
-        rows = execute(conn, r["sql"])[1]
-        return key, guard.check(conn, questions[r["qid"]], r["sql"], rows)
+        try:
+            rows = execute(conn, r["sql"])[1]
+            return key, guard.check(conn, questions[r["qid"]], r["sql"], rows)
+        except Exception as e:  # e.g. a slow query that times out on re-run: reported as 'not checked'
+            return key, {"flags": [], "invariants": [], "error": f"{type(e).__name__}: {str(e)[:120]}"}
 
     with ThreadPoolExecutor(workers) as ex:
         for key, verdict in ex.map(one, todo.items()):
@@ -147,9 +150,16 @@ def run_guard(all_recs: list[dict], questions: dict[str, str], workers: int = 4)
 def guard_metrics(recs: list[dict], cache: dict) -> dict:
     """Over unique wrong/right queries that ran and returned rows (the 'silent' cases)."""
     seen = {}
+    not_checked = 0
     for r in recs:
         if r["exec_ok"] and r["n_rows"] > 0:
-            seen[f"{r['qid']}||{r['canonical_sql']}"] = r
+            key = f"{r['qid']}||{r['canonical_sql']}"
+            if cache[key].get("error"):
+                not_checked += key not in seen
+                seen[key] = None
+            else:
+                seen[key] = r
+    seen = {k: v for k, v in seen.items() if v is not None}
     tp = fn = fp = tn = latent = 0
     by_tag = defaultdict(lambda: [0, 0])  # tag -> [caught, wrong]
     misses, latent_q, alarm_q = [], [], []
@@ -176,7 +186,7 @@ def guard_metrics(recs: list[dict], cache: dict) -> dict:
         else:
             tn += 1
     right = fp + tn + latent
-    return {"unique_queries": len(seen), "wrong": tp + fn, "right": right,
+    return {"unique_queries": len(seen), "not_checked": not_checked, "wrong": tp + fn, "right": right,
             "caught": tp, "missed": fn, "latent_bugs": latent, "false_alarms": fp,
             "recall": tp / (tp + fn) if tp + fn else None, "recall_ci": wilson(tp, tp + fn),
             "false_alarm_rate": fp / right if right else None, "false_alarm_ci": wilson(fp, right),
@@ -205,9 +215,12 @@ def holdback(recs: list[dict], cache: dict) -> dict:
             single_shown += 1
             single_correct += s0["correct"]
     n = len(qs)
+    k = max(len(v) for v in qs.values())
     return {"n": n,
-            "vote_guard": {"coverage": shown / n, "shown": shown, "acc_when_shown": shown_correct / shown if shown else None,
-                           "acc_when_shown_ci": wilson(shown_correct, shown)},
+            "acc_single_show_all": sum(v[0]["correct"] for v in qs.values()) / n,
+            "vote_guard": None if k < 3 else {
+                "coverage": shown / n, "shown": shown, "acc_when_shown": shown_correct / shown if shown else None,
+                "acc_when_shown_ci": wilson(shown_correct, shown)},
             "single_guard": {"coverage": single_shown / n, "shown": single_shown,
                              "acc_when_shown": single_correct / single_shown if single_shown else None,
                              "acc_when_shown_ci": wilson(single_correct, single_shown)}}
@@ -220,9 +233,8 @@ def analyze(run_ids: list[str]) -> dict:
     cache = run_guard(all_recs, questions)
     result = {}
     for rid, (m, recs) in runs.items():
-        result[rid] = {"manifest": m, "summary": summarize(recs), "guard": guard_metrics(recs, cache)}
-        if result[rid]["summary"]["k"] >= 3:
-            result[rid]["holdback"] = holdback(recs, cache)
+        result[rid] = {"manifest": m, "summary": summarize(recs), "guard": guard_metrics(recs, cache),
+                       "holdback": holdback(recs, cache)}
     result["_guard_all_runs"] = guard_metrics(all_recs, cache)
     config.REPORTS_DIR.mkdir(exist_ok=True)
     (config.REPORTS_DIR / "results.json").write_text(json.dumps(result, indent=2, default=str), encoding="utf-8")
