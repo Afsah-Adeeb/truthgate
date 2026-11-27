@@ -1,0 +1,48 @@
+name: ci
+on: [push, pull_request]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Load TPC-H
+        run: python -m truthgate setup-db
+      - name: Gold SQL still correct, and the frozen answers are reproducible on fresh data
+        run: |
+          python -m truthgate verify-golden
+          git diff --exit-code golden/expected
+      - name: Guard raises no false alarms on gold SQL
+        run: python -m truthgate validate-guard
+      - name: Unit and DB tests
+        run: pytest -q
+      - name: Benchmark gate (runs only when the GEMINI_API_KEY secret is set)
+        if: env.GEMINI_API_KEY != ''
+        run: |
+          python -m truthgate eval --config semantic --k 3 --split dev --run-id ci_candidate
+          python -m truthgate gate semantic_k5 ci_candidate
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and load data inside compose
+        run: |
+          docker compose up -d db
+          docker compose run --rm app python -m truthgate setup-db
+          docker compose run --rm app python -m truthgate verify-golden

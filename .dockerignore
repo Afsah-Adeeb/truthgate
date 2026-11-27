@@ -1,0 +1,8 @@
+.venv
+.pgdata
+data
+.cache
+.env
+.git
+feedback
+__pycache__

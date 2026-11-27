@@ -1,0 +1,43 @@
+# The semantic layer: what the business words mean, written once, used by the engine and the guard.
+
+tables:
+  region:   "r_regionkey (PK), r_name, r_comment"
+  nation:   "n_nationkey (PK), n_name, n_regionkey -> region.r_regionkey, n_comment"
+  supplier: "s_suppkey (PK), s_name, s_address, s_nationkey -> nation.n_nationkey, s_phone, s_acctbal (account balance), s_comment"
+  customer: "c_custkey (PK), c_name, c_address, c_nationkey -> nation.n_nationkey, c_phone, c_acctbal (account balance), c_mktsegment (market segment), c_comment"
+  part:     "p_partkey (PK), p_name, p_mfgr (manufacturer), p_brand, p_type, p_size, p_container, p_retailprice, p_comment"
+  partsupp: "ps_partkey -> part.p_partkey, ps_suppkey -> supplier.s_suppkey, PK (ps_partkey, ps_suppkey), ps_availqty (available quantity), ps_supplycost (cost per unit), ps_comment"
+  orders:   "o_orderkey (PK), o_custkey -> customer.c_custkey, o_orderstatus, o_totalprice (whole-order price), o_orderdate, o_orderpriority, o_clerk, o_shippriority, o_comment"
+  lineitem: "l_orderkey -> orders.o_orderkey, l_partkey, l_suppkey (-> partsupp on both keys), l_linenumber, PK (l_orderkey, l_linenumber), l_quantity, l_extendedprice (list price x quantity), l_discount (fraction 0-0.10), l_tax (fraction), l_returnflag, l_linestatus, l_shipdate, l_commitdate, l_receiptdate, l_shipinstruct, l_shipmode, l_comment"
+
+metrics:
+  net_revenue: "SUM(l_extendedprice * (1 - l_discount)) over line items with l_returnflag <> 'R'. Plain 'revenue' or 'sales' means net revenue. Tax is not included."
+  gross_revenue: "SUM(l_extendedprice * (1 - l_discount)) over ALL line items, returned ones included. Only when the question says gross or including returns."
+  list_value: "SUM(l_extendedprice), before discount, all line items. Only when the question says list value or before discount."
+  returned_value: "SUM(l_extendedprice * (1 - l_discount)) over line items with l_returnflag = 'R'."
+  units_sold: "SUM(l_quantity) over line items with l_returnflag <> 'R'."
+  profit: "SUM(l_extendedprice * (1 - l_discount) - ps_supplycost * l_quantity) over non-returned line items, partsupp joined on both part and supplier keys."
+  order_count: "COUNT(DISTINCT o_orderkey). Never COUNT(*) after joining lineitem."
+  order_value: "o_totalprice is stored once per order. Sum or average it from orders only; never after joining lineitem."
+
+rules:
+  - "A period like 'in 1994' refers to o_orderdate, unless the question names ship, commit or receipt date."
+  - "A returned line item has l_returnflag = 'R'."
+  - "Order status: 'F' = fulfilled, 'O' = open, 'P' = partially fulfilled."
+  - "Late line item: l_receiptdate > l_commitdate."
+  - "A customer's nation and region come from c_nationkey; a supplier's from s_nationkey."
+  - "Join lineitem to partsupp on BOTH l_partkey = ps_partkey AND l_suppkey = ps_suppkey."
+  - "Percentages are 0-100, rounded to 2 decimals. Money is rounded to 2 decimals."
+
+# Guard invariants: which questions must NOT change under which data mutation.
+# A question matches an invariant when it contains a trigger word and none of the exclude words.
+invariants:
+  returned_line_added:
+    triggers: ["revenue", "sales", "units sold", "profit"]
+    exclude: ["gross", "return", "list value", "before discount", "including"]
+  duplicate_line_added:
+    triggers: ["number of orders", "how many orders", "order value", "total price", "o_totalprice", "average order"]
+    exclude: ["revenue", "units", "quantity", "more than", "number of line items", "how many line items"]
+  extra_partsupp_added:
+    triggers: ["revenue", "sales", "units sold", "orders", "line items", "profit"]
+    exclude: ["supply", "supplies", "available", "inventory", "stock"]

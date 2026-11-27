@@ -1,0 +1,773 @@
+# Golden set: question + correct SQL (+ an independent alt_sql for trap questions).
+# Split rule (fixed before any model run): ids ending in 3, 6 or 9 are HOLDOUT, the rest DEV.
+# Tags: returns, discount, fanout_orders, fanout_partsupp, distinct, anti_join, ratio, date_basis, top_n, join, plain.
+
+- id: Q001
+  question: "How many customers are there in total?"
+  tags: [plain]
+  sql: SELECT COUNT(*) FROM customer
+
+- id: Q002
+  question: "How many orders were placed in 1996?"
+  tags: [plain]
+  sql: SELECT COUNT(*) FROM orders WHERE o_orderdate >= DATE '1996-01-01' AND o_orderdate < DATE '1997-01-01'
+
+- id: Q003
+  question: "What was the total revenue in 1994?"
+  tags: [returns, date_basis]
+  sql: |
+    SELECT ROUND(SUM(l_extendedprice * (1 - l_discount)), 2) FROM lineitem JOIN orders ON l_orderkey = o_orderkey
+    WHERE l_returnflag <> 'R' AND o_orderdate >= DATE '1994-01-01' AND o_orderdate < DATE '1995-01-01'
+  alt_sql: |
+    SELECT ROUND(SUM(CASE WHEN l_returnflag = 'R' THEN 0 ELSE l_extendedprice * (1 - l_discount) END), 2) FROM lineitem
+    WHERE l_orderkey IN (SELECT o_orderkey FROM orders WHERE EXTRACT(YEAR FROM o_orderdate) = 1994)
+
+- id: Q004
+  question: "What was the gross revenue, including returned items, in 1994?"
+  tags: [returns]
+  sql: |
+    SELECT ROUND(SUM(l_extendedprice * (1 - l_discount)), 2) FROM lineitem JOIN orders ON l_orderkey = o_orderkey
+    WHERE o_orderdate >= DATE '1994-01-01' AND o_orderdate < DATE '1995-01-01'
+
+- id: Q005
+  question: "What was the total value of returned line items for orders placed in 1993?"
+  tags: [returns]
+  sql: |
+    SELECT ROUND(SUM(l_extendedprice * (1 - l_discount)), 2) FROM lineitem JOIN orders ON l_orderkey = o_orderkey
+    WHERE l_returnflag = 'R' AND o_orderdate >= DATE '1993-01-01' AND o_orderdate < DATE '1994-01-01'
+  alt_sql: |
+    SELECT ROUND(SUM(l_extendedprice * (1 - l_discount)) FILTER (WHERE l_returnflag = 'R'), 2) FROM lineitem l
+    WHERE EXISTS (SELECT 1 FROM orders o WHERE o.o_orderkey = l.l_orderkey AND EXTRACT(YEAR FROM o.o_orderdate) = 1993)
+
+- id: Q006
+  question: "What percentage of 1993 gross revenue was returned?"
+  tags: [returns, ratio]
+  sql: |
+    SELECT ROUND(100.0 * SUM(CASE WHEN l_returnflag = 'R' THEN l_extendedprice * (1 - l_discount) ELSE 0 END)
+                 / SUM(l_extendedprice * (1 - l_discount)), 2)
+    FROM lineitem JOIN orders ON l_orderkey = o_orderkey
+    WHERE o_orderdate >= DATE '1993-01-01' AND o_orderdate < DATE '1994-01-01'
+
+- id: Q007
+  question: "Show revenue for each year from 1992 to 1998."
+  tags: [returns]
+  sql: |
+    SELECT EXTRACT(YEAR FROM o_orderdate)::int AS year, ROUND(SUM(l_extendedprice * (1 - l_discount)), 2) AS revenue
+    FROM lineitem JOIN orders ON l_orderkey = o_orderkey WHERE l_returnflag <> 'R' GROUP BY 1
+
+- id: Q008
+  question: "Which 5 customers generated the most revenue in 1995? Give customer names."
+  tags: [returns, top_n]
+  sql: |
+    SELECT c_name FROM customer JOIN orders ON c_custkey = o_custkey JOIN lineitem ON l_orderkey = o_orderkey
+    WHERE l_returnflag <> 'R' AND o_orderdate >= DATE '1995-01-01' AND o_orderdate < DATE '1996-01-01'
+    GROUP BY c_custkey, c_name ORDER BY SUM(l_extendedprice * (1 - l_discount)) DESC LIMIT 5
+
+- id: Q009
+  question: "What was revenue by customer region in 1994?"
+  tags: [returns, join]
+  sql: |
+    SELECT r_name, ROUND(SUM(l_extendedprice * (1 - l_discount)), 2)
+    FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN customer ON o_custkey = c_custkey
+    JOIN nation ON c_nationkey = n_nationkey JOIN region ON n_regionkey = r_regionkey
+    WHERE l_returnflag <> 'R' AND o_orderdate >= DATE '1994-01-01' AND o_orderdate < DATE '1995-01-01'
+    GROUP BY r_name
+
+- id: Q010
+  question: "How many line items have been returned?"
+  tags: [returns, plain]
+  sql: SELECT COUNT(*) FROM lineitem WHERE l_returnflag = 'R'
+
+- id: Q011
+  question: "What was the average order value in 1997?"
+  tags: [plain]
+  sql: SELECT ROUND(AVG(o_totalprice), 2) FROM orders WHERE o_orderdate >= DATE '1997-01-01' AND o_orderdate < DATE '1998-01-01'
+
+- id: Q012
+  question: "What was the total order value (o_totalprice) of 1996 orders that contained at least one line item shipped by AIR?"
+  tags: [fanout_orders]
+  sql: |
+    SELECT ROUND(SUM(o_totalprice), 2) FROM orders
+    WHERE o_orderdate >= DATE '1996-01-01' AND o_orderdate < DATE '1997-01-01'
+      AND EXISTS (SELECT 1 FROM lineitem WHERE l_orderkey = o_orderkey AND l_shipmode = 'AIR')
+  alt_sql: |
+    SELECT ROUND(SUM(o_totalprice), 2) FROM orders
+    WHERE o_orderkey IN (SELECT DISTINCT l_orderkey FROM lineitem WHERE l_shipmode = 'AIR')
+      AND EXTRACT(YEAR FROM o_orderdate) = 1996
+
+- id: Q013
+  question: "How many orders include at least one line item shipped by MAIL?"
+  tags: [distinct]
+  sql: SELECT COUNT(DISTINCT l_orderkey) FROM lineitem WHERE l_shipmode = 'MAIL'
+  alt_sql: SELECT COUNT(*) FROM orders o WHERE EXISTS (SELECT 1 FROM lineitem l WHERE l.l_orderkey = o.o_orderkey AND l.l_shipmode = 'MAIL')
+
+- id: Q014
+  question: "How many distinct customers placed at least one order in 1998?"
+  tags: [distinct]
+  sql: SELECT COUNT(DISTINCT o_custkey) FROM orders WHERE o_orderdate >= DATE '1998-01-01' AND o_orderdate < DATE '1999-01-01'
+
+- id: Q015
+  question: "How many customers have never placed an order?"
+  tags: [anti_join]
+  sql: SELECT COUNT(*) FROM customer c WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.o_custkey = c.c_custkey)
+  alt_sql: SELECT COUNT(*) FROM customer LEFT JOIN orders ON o_custkey = c_custkey WHERE o_orderkey IS NULL
+
+- id: Q016
+  question: "Which nation has the most customers?"
+  tags: [top_n]
+  sql: SELECT n_name FROM customer JOIN nation ON c_nationkey = n_nationkey GROUP BY n_name ORDER BY COUNT(*) DESC LIMIT 1
+
+- id: Q017
+  question: "What was the total discount amount given on line items shipped in 1995 (by ship date)?"
+  tags: [date_basis, discount]
+  sql: SELECT ROUND(SUM(l_extendedprice * l_discount), 2) FROM lineitem WHERE l_shipdate >= DATE '1995-01-01' AND l_shipdate < DATE '1996-01-01'
+
+- id: Q018
+  question: "What is the average quantity per line item for line items shipped by TRUCK?"
+  tags: [plain]
+  sql: SELECT ROUND(AVG(l_quantity), 2) FROM lineitem WHERE l_shipmode = 'TRUCK'
+
+- id: Q019
+  question: "Which 3 ship modes had the most line items shipped in 1997 (by ship date)?"
+  tags: [top_n, date_basis]
+  sql: |
+    SELECT l_shipmode FROM lineitem WHERE l_shipdate >= DATE '1997-01-01' AND l_shipdate < DATE '1998-01-01'
+    GROUP BY l_shipmode ORDER BY COUNT(*) DESC LIMIT 3
+
+- id: Q020
+  question: "How many line items shipped in 1996 (by ship date) were delivered late?"
+  tags: [plain]
+  sql: |
+    SELECT COUNT(*) FROM lineitem
+    WHERE l_shipdate >= DATE '1996-01-01' AND l_shipdate < DATE '1997-01-01' AND l_receiptdate > l_commitdate
+
+- id: Q021
+  question: "Which supplier had the highest revenue in 1994?"
+  tags: [returns, top_n]
+  sql: |
+    SELECT s_name FROM supplier JOIN lineitem ON s_suppkey = l_suppkey JOIN orders ON l_orderkey = o_orderkey
+    WHERE l_returnflag <> 'R' AND o_orderdate >= DATE '1994-01-01' AND o_orderdate < DATE '1995-01-01'
+    GROUP BY s_suppkey, s_name ORDER BY SUM(l_extendedprice * (1 - l_discount)) DESC LIMIT 1
+
+- id: Q022
+  question: "What was the total discount amount given on non-returned line items of orders placed in 1995?"
+  tags: [discount, returns]
+  sql: |
+    SELECT ROUND(SUM(l_extendedprice * l_discount), 2) FROM lineitem JOIN orders ON l_orderkey = o_orderkey
+    WHERE l_returnflag <> 'R' AND o_orderdate >= DATE '1995-01-01' AND o_orderdate < DATE '1996-01-01'
+
+- id: Q023
+  question: "What was the revenue from the AUTOMOBILE market segment in 1993?"
+  tags: [returns]
+  sql: |
+    SELECT ROUND(SUM(l_extendedprice * (1 - l_discount)), 2)
+    FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN customer ON o_custkey = c_custkey
+    WHERE c_mktsegment = 'AUTOMOBILE' AND l_returnflag <> 'R'
+      AND o_orderdate >= DATE '1993-01-01' AND o_orderdate < DATE '1994-01-01'
+
+- id: Q024
+  question: "What were the total units sold of Brand#23 parts in 1994?"
+  tags: [returns]
+  sql: |
+    SELECT SUM(l_quantity) FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN part ON l_partkey = p_partkey
+    WHERE p_brand = 'Brand#23' AND l_returnflag <> 'R'
+      AND o_orderdate >= DATE '1994-01-01' AND o_orderdate < DATE '1995-01-01'
+
+- id: Q025
+  question: "What is the average supply cost of parts with size 15?"
+  tags: [plain]
+  sql: SELECT ROUND(AVG(ps_supplycost), 2) FROM partsupp JOIN part ON ps_partkey = p_partkey WHERE p_size = 15
+
+- id: Q026
+  question: "What is the total inventory value (available quantity times supply cost) held by suppliers in GERMANY?"
+  tags: [plain]
+  sql: |
+    SELECT ROUND(SUM(ps_availqty * ps_supplycost), 2)
+    FROM partsupp JOIN supplier ON ps_suppkey = s_suppkey JOIN nation ON s_nationkey = n_nationkey
+    WHERE n_name = 'GERMANY'
+
+- id: Q027
+  question: "What was the revenue from parts whose type contains BRASS in 1995?"
+  tags: [returns]
+  sql: |
+    SELECT ROUND(SUM(l_extendedprice * (1 - l_discount)), 2)
+    FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN part ON l_partkey = p_partkey
+    WHERE p_type LIKE '%BRASS%' AND l_returnflag <> 'R'
+      AND o_orderdate >= DATE '1995-01-01' AND o_orderdate < DATE '1996-01-01'
+
+- id: Q028
+  question: "What was the total profit in 1994?"
+  tags: [fanout_partsupp, returns]
+  sql: |
+    SELECT ROUND(SUM(l_extendedprice * (1 - l_discount) - ps_supplycost * l_quantity), 2)
+    FROM lineitem JOIN orders ON l_orderkey = o_orderkey
+    JOIN partsupp ON l_partkey = ps_partkey AND l_suppkey = ps_suppkey
+    WHERE l_returnflag <> 'R' AND o_orderdate >= DATE '1994-01-01' AND o_orderdate < DATE '1995-01-01'
+  alt_sql: |
+    SELECT ROUND(SUM(l.l_extendedprice * (1 - l.l_discount)
+                     - l.l_quantity * (SELECT ps.ps_supplycost FROM partsupp ps
+                                       WHERE ps.ps_partkey = l.l_partkey AND ps.ps_suppkey = l.l_suppkey)), 2)
+    FROM lineitem l JOIN orders o ON l.l_orderkey = o.o_orderkey
+    WHERE l.l_returnflag <> 'R' AND EXTRACT(YEAR FROM o.o_orderdate) = 1994
+
+- id: Q029
+  question: "How many fulfilled orders were placed in 1995?"
+  tags: [plain]
+  sql: |
+    SELECT COUNT(*) FROM orders
+    WHERE o_orderstatus = 'F' AND o_orderdate >= DATE '1995-01-01' AND o_orderdate < DATE '1996-01-01'
+
+- id: Q030
+  question: "How many orders are currently open?"
+  tags: [plain]
+  sql: SELECT COUNT(*) FROM orders WHERE o_orderstatus = 'O'
+
+- id: Q031
+  question: "How many orders were placed in each month of 1996?"
+  tags: [plain]
+  sql: |
+    SELECT EXTRACT(MONTH FROM o_orderdate)::int AS month, COUNT(*) FROM orders
+    WHERE o_orderdate >= DATE '1996-01-01' AND o_orderdate < DATE '1997-01-01' GROUP BY 1
+
+- id: Q032
+  question: "What was revenue by order priority in 1995?"
+  tags: [returns]
+  sql: |
+    SELECT o_orderpriority, ROUND(SUM(l_extendedprice * (1 - l_discount)), 2)
+    FROM lineitem JOIN orders ON l_orderkey = o_orderkey
+    WHERE l_returnflag <> 'R' AND o_orderdate >= DATE '1995-01-01' AND o_orderdate < DATE '1996-01-01'
+    GROUP BY o_orderpriority
+
+- id: Q033
+  question: "How many suppliers are located in the EUROPE region?"
+  tags: [plain]
+  sql: |
+    SELECT COUNT(*) FROM supplier JOIN nation ON s_nationkey = n_nationkey JOIN region ON n_regionkey = r_regionkey
+    WHERE r_name = 'EUROPE'
+
+- id: Q034
+  question: "Which customer in JAPAN has the highest account balance?"
+  tags: [top_n]
+  sql: |
+    SELECT c_name FROM customer JOIN nation ON c_nationkey = n_nationkey
+    WHERE n_name = 'JAPAN' ORDER BY c_acctbal DESC LIMIT 1
+
+- id: Q035
+  question: "What is the average account balance of customers in the HOUSEHOLD segment?"
+  tags: [plain]
+  sql: SELECT ROUND(AVG(c_acctbal), 2) FROM customer WHERE c_mktsegment = 'HOUSEHOLD'
+
+- id: Q036
+  question: "How many distinct parts does Supplier#000000010 supply?"
+  tags: [plain]
+  sql: |
+    SELECT COUNT(DISTINCT ps_partkey) FROM partsupp JOIN supplier ON ps_suppkey = s_suppkey
+    WHERE s_name = 'Supplier#000000010'
+
+- id: Q037
+  question: "What was the average number of line items per order for orders placed in 1996?"
+  tags: [ratio, distinct]
+  sql: |
+    SELECT ROUND(COUNT(*)::numeric / COUNT(DISTINCT o_orderkey), 2)
+    FROM orders JOIN lineitem ON l_orderkey = o_orderkey
+    WHERE o_orderdate >= DATE '1996-01-01' AND o_orderdate < DATE '1997-01-01'
+  alt_sql: |
+    SELECT ROUND(AVG(n), 2) FROM (
+      SELECT COUNT(*) AS n FROM lineitem JOIN orders ON l_orderkey = o_orderkey
+      WHERE EXTRACT(YEAR FROM o_orderdate) = 1996 GROUP BY l_orderkey) t
+
+- id: Q038
+  question: "What was revenue per order in 1993, meaning 1993 revenue divided by the number of orders placed in 1993?"
+  tags: [returns, ratio]
+  sql: |
+    SELECT ROUND(
+      (SELECT SUM(l_extendedprice * (1 - l_discount)) FROM lineitem JOIN orders ON l_orderkey = o_orderkey
+       WHERE l_returnflag <> 'R' AND o_orderdate >= DATE '1993-01-01' AND o_orderdate < DATE '1994-01-01')
+      / (SELECT COUNT(*) FROM orders WHERE o_orderdate >= DATE '1993-01-01' AND o_orderdate < DATE '1994-01-01'), 2)
+  alt_sql: |
+    WITH o AS (SELECT o_orderkey FROM orders WHERE EXTRACT(YEAR FROM o_orderdate) = 1993),
+         r AS (SELECT SUM(l_extendedprice * (1 - l_discount)) AS rev FROM lineitem
+               WHERE l_returnflag <> 'R' AND l_orderkey IN (SELECT o_orderkey FROM o))
+    SELECT ROUND(r.rev / (SELECT COUNT(*) FROM o), 2) FROM r
+
+- id: Q039
+  question: "What share of 1994 revenue, as a percentage, came from each customer region?"
+  tags: [returns, ratio, join]
+  sql: |
+    SELECT r_name, ROUND(100.0 * SUM(l_extendedprice * (1 - l_discount)) / (
+             SELECT SUM(l_extendedprice * (1 - l_discount)) FROM lineitem JOIN orders ON l_orderkey = o_orderkey
+             WHERE l_returnflag <> 'R' AND o_orderdate >= DATE '1994-01-01' AND o_orderdate < DATE '1995-01-01'), 2)
+    FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN customer ON o_custkey = c_custkey
+    JOIN nation ON c_nationkey = n_nationkey JOIN region ON n_regionkey = r_regionkey
+    WHERE l_returnflag <> 'R' AND o_orderdate >= DATE '1994-01-01' AND o_orderdate < DATE '1995-01-01'
+    GROUP BY r_name
+
+- id: Q040
+  question: "In which year, by order date, were the most line items returned?"
+  tags: [returns, top_n]
+  sql: |
+    SELECT EXTRACT(YEAR FROM o_orderdate)::int FROM lineitem JOIN orders ON l_orderkey = o_orderkey
+    WHERE l_returnflag = 'R' GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1
+
+- id: Q041
+  question: "How many line items were shipped by AIR or REG AIR in 1995 (by ship date)?"
+  tags: [date_basis]
+  sql: |
+    SELECT COUNT(*) FROM lineitem
+    WHERE l_shipmode IN ('AIR', 'REG AIR') AND l_shipdate >= DATE '1995-01-01' AND l_shipdate < DATE '1996-01-01'
+
+- id: Q042
+  question: "Which 5 parts generated the most revenue across all years? Give part names."
+  tags: [returns, top_n]
+  sql: |
+    SELECT p_name FROM part JOIN lineitem ON l_partkey = p_partkey WHERE l_returnflag <> 'R'
+    GROUP BY p_partkey, p_name ORDER BY SUM(l_extendedprice * (1 - l_discount)) DESC LIMIT 5
+
+- id: Q043
+  question: "How many customers are in each market segment?"
+  tags: [plain]
+  sql: SELECT c_mktsegment, COUNT(*) FROM customer GROUP BY c_mktsegment
+
+- id: Q044
+  question: "How many nations are in each region?"
+  tags: [plain]
+  sql: SELECT r_name, COUNT(*) FROM nation JOIN region ON n_regionkey = r_regionkey GROUP BY r_name
+
+- id: Q045
+  question: "How many customers have placed more than 30 orders?"
+  tags: [plain]
+  sql: SELECT COUNT(*) FROM (SELECT o_custkey FROM orders GROUP BY o_custkey HAVING COUNT(*) > 30) t
+
+- id: Q046
+  question: "What was the average number of days between order date and ship date for line items of orders placed in 1997?"
+  tags: [plain]
+  sql: |
+    SELECT ROUND(AVG(l_shipdate - o_orderdate), 2) FROM lineitem JOIN orders ON l_orderkey = o_orderkey
+    WHERE o_orderdate >= DATE '1997-01-01' AND o_orderdate < DATE '1998-01-01'
+
+- id: Q047
+  question: "What percentage of line items shipped in 1995 (by ship date) were delivered late?"
+  tags: [ratio, date_basis]
+  sql: |
+    SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE l_receiptdate > l_commitdate) / COUNT(*), 2) FROM lineitem
+    WHERE l_shipdate >= DATE '1995-01-01' AND l_shipdate < DATE '1996-01-01'
+
+- id: Q048
+  question: "What was the 1994 revenue from customers in the AMERICA region buying from suppliers in the ASIA region?"
+  tags: [returns, join]
+  sql: |
+    SELECT ROUND(SUM(l_extendedprice * (1 - l_discount)), 2)
+    FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN customer ON o_custkey = c_custkey
+    JOIN nation cn ON c_nationkey = cn.n_nationkey JOIN region cr ON cn.n_regionkey = cr.r_regionkey
+    JOIN supplier ON l_suppkey = s_suppkey
+    JOIN nation sn ON s_nationkey = sn.n_nationkey JOIN region sr ON sn.n_regionkey = sr.r_regionkey
+    WHERE cr.r_name = 'AMERICA' AND sr.r_name = 'ASIA' AND l_returnflag <> 'R'
+      AND o_orderdate >= DATE '1994-01-01' AND o_orderdate < DATE '1995-01-01'
+
+- id: Q049
+  question: "How many orders were placed by customers in BRAZIL in 1995?"
+  tags: [plain]
+  sql: |
+    SELECT COUNT(*) FROM orders JOIN customer ON o_custkey = c_custkey JOIN nation ON c_nationkey = n_nationkey
+    WHERE n_name = 'BRAZIL' AND o_orderdate >= DATE '1995-01-01' AND o_orderdate < DATE '1996-01-01'
+
+- id: Q050
+  question: "What was the gross revenue, including returns, in 1998?"
+  tags: [plain]
+  sql: |
+    SELECT ROUND(SUM(l_extendedprice * (1 - l_discount)), 2) FROM lineitem JOIN orders ON l_orderkey = o_orderkey
+    WHERE o_orderdate >= DATE '1998-01-01' AND o_orderdate < DATE '1999-01-01'
+
+- id: Q051
+  question: "What was the revenue for orders placed in the first quarter (January to March) of 1995?"
+  tags: [returns]
+  sql: |
+    SELECT ROUND(SUM(l_extendedprice * (1 - l_discount)), 2) FROM lineitem JOIN orders ON l_orderkey = o_orderkey
+    WHERE l_returnflag <> 'R' AND o_orderdate >= DATE '1995-01-01' AND o_orderdate < DATE '1995-04-01'
+
+- id: Q052
+  question: "Which order placed in 1996 had the highest total price? Give the order key."
+  tags: [top_n]
+  sql: |
+    SELECT o_orderkey FROM orders WHERE o_orderdate >= DATE '1996-01-01' AND o_orderdate < DATE '1997-01-01'
+    ORDER BY o_totalprice DESC LIMIT 1
+
+- id: Q053
+  question: "How many distinct parts appeared in line items of orders placed in 1992?"
+  tags: [distinct]
+  sql: |
+    SELECT COUNT(DISTINCT l_partkey) FROM lineitem JOIN orders ON l_orderkey = o_orderkey
+    WHERE o_orderdate >= DATE '1992-01-01' AND o_orderdate < DATE '1993-01-01'
+
+- id: Q054
+  question: "What was the average total price of 1997 orders that contained at least one line item shipped by RAIL?"
+  tags: [fanout_orders]
+  sql: |
+    SELECT ROUND(AVG(o_totalprice), 2) FROM orders
+    WHERE o_orderdate >= DATE '1997-01-01' AND o_orderdate < DATE '1998-01-01'
+      AND EXISTS (SELECT 1 FROM lineitem WHERE l_orderkey = o_orderkey AND l_shipmode = 'RAIL')
+  alt_sql: |
+    SELECT ROUND(AVG(o_totalprice), 2) FROM orders
+    WHERE EXTRACT(YEAR FROM o_orderdate) = 1997
+      AND o_orderkey IN (SELECT l_orderkey FROM lineitem WHERE l_shipmode = 'RAIL')
+
+- id: Q055
+  question: "How many line items have a quantity greater than 45?"
+  tags: [plain]
+  sql: SELECT COUNT(*) FROM lineitem WHERE l_quantity > 45
+
+- id: Q056
+  question: "What was revenue by ship mode in 1994?"
+  tags: [returns]
+  sql: |
+    SELECT l_shipmode, ROUND(SUM(l_extendedprice * (1 - l_discount)), 2)
+    FROM lineitem JOIN orders ON l_orderkey = o_orderkey
+    WHERE l_returnflag <> 'R' AND o_orderdate >= DATE '1994-01-01' AND o_orderdate < DATE '1995-01-01'
+    GROUP BY l_shipmode
+
+- id: Q057
+  question: "How many suppliers have a negative account balance?"
+  tags: [plain]
+  sql: SELECT COUNT(*) FROM supplier WHERE s_acctbal < 0
+
+- id: Q058
+  question: "What was the total tax amount (discounted price times tax rate) on non-returned line items of orders placed in 1995?"
+  tags: [discount, returns]
+  sql: |
+    SELECT ROUND(SUM(l_extendedprice * (1 - l_discount) * l_tax), 2) FROM lineitem JOIN orders ON l_orderkey = o_orderkey
+    WHERE l_returnflag <> 'R' AND o_orderdate >= DATE '1995-01-01' AND o_orderdate < DATE '1996-01-01'
+
+- id: Q059
+  question: "What was the 1995 revenue from customers whose account balance is negative?"
+  tags: [returns]
+  sql: |
+    SELECT ROUND(SUM(l_extendedprice * (1 - l_discount)), 2)
+    FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN customer ON o_custkey = c_custkey
+    WHERE c_acctbal < 0 AND l_returnflag <> 'R'
+      AND o_orderdate >= DATE '1995-01-01' AND o_orderdate < DATE '1996-01-01'
+
+- id: Q060
+  question: "How many orders contain more than 5 line items?"
+  tags: [plain]
+  sql: SELECT COUNT(*) FROM (SELECT l_orderkey FROM lineitem GROUP BY l_orderkey HAVING COUNT(*) > 5) t
+
+- id: Q061
+  question: "Which customer generated the most revenue in 1997? Give the customer name."
+  tags: [top_n]
+  sql: |
+    SELECT c_name FROM customer JOIN orders ON c_custkey = o_custkey JOIN lineitem ON l_orderkey = o_orderkey
+    WHERE l_returnflag <> 'R' AND o_orderdate >= DATE '1997-01-01' AND o_orderdate < DATE '1998-01-01'
+    GROUP BY c_custkey, c_name ORDER BY SUM(l_extendedprice * (1 - l_discount)) DESC LIMIT 1
+
+- id: Q062
+  question: "Which customer nation generated the most revenue in 1993?"
+  tags: [returns, top_n]
+  sql: |
+    SELECT n_name FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN customer ON o_custkey = c_custkey
+    JOIN nation ON c_nationkey = n_nationkey
+    WHERE l_returnflag <> 'R' AND o_orderdate >= DATE '1993-01-01' AND o_orderdate < DATE '1994-01-01'
+    GROUP BY n_name ORDER BY SUM(l_extendedprice * (1 - l_discount)) DESC LIMIT 1
+
+- id: Q063
+  question: "How many orders were placed on 1995-03-15?"
+  tags: [plain]
+  sql: SELECT COUNT(*) FROM orders WHERE o_orderdate = DATE '1995-03-15'
+
+- id: Q064
+  question: "What is the average quantity of returned line items?"
+  tags: [returns]
+  sql: SELECT ROUND(AVG(l_quantity), 2) FROM lineitem WHERE l_returnflag = 'R'
+
+- id: Q065
+  question: "How many units were returned for orders placed in 1994?"
+  tags: [returns]
+  sql: |
+    SELECT SUM(l_quantity) FROM lineitem JOIN orders ON l_orderkey = o_orderkey
+    WHERE l_returnflag = 'R' AND o_orderdate >= DATE '1994-01-01' AND o_orderdate < DATE '1995-01-01'
+
+- id: Q066
+  question: "What was the average revenue per customer in the FURNITURE segment in 1996, counting only FURNITURE customers who placed an order in 1996?"
+  tags: [ratio, distinct]
+  sql: |
+    SELECT ROUND(SUM(l_extendedprice * (1 - l_discount)) / COUNT(DISTINCT o_custkey), 2)
+    FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN customer ON o_custkey = c_custkey
+    WHERE c_mktsegment = 'FURNITURE' AND l_returnflag <> 'R'
+      AND o_orderdate >= DATE '1996-01-01' AND o_orderdate < DATE '1997-01-01'
+  alt_sql: |
+    SELECT ROUND(AVG(rev), 2) FROM (
+      SELECT o_custkey, SUM(l_extendedprice * (1 - l_discount)) AS rev
+      FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN customer ON o_custkey = c_custkey
+      WHERE c_mktsegment = 'FURNITURE' AND l_returnflag <> 'R' AND EXTRACT(YEAR FROM o_orderdate) = 1996
+      GROUP BY o_custkey) t
+
+- id: Q067
+  question: "How many parts have a retail price above 1800?"
+  tags: [plain]
+  sql: SELECT COUNT(*) FROM part WHERE p_retailprice > 1800
+
+- id: Q068
+  question: "Which 3 brands generated the most revenue in 1995?"
+  tags: [returns, top_n]
+  sql: |
+    SELECT p_brand FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN part ON l_partkey = p_partkey
+    WHERE l_returnflag <> 'R' AND o_orderdate >= DATE '1995-01-01' AND o_orderdate < DATE '1996-01-01'
+    GROUP BY p_brand ORDER BY SUM(l_extendedprice * (1 - l_discount)) DESC LIMIT 3
+
+- id: Q069
+  question: "What was the 1996 revenue from parts in containers whose name starts with JUMBO?"
+  tags: [plain]
+  sql: |
+    SELECT ROUND(SUM(l_extendedprice * (1 - l_discount)), 2)
+    FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN part ON l_partkey = p_partkey
+    WHERE p_container LIKE 'JUMBO%' AND l_returnflag <> 'R'
+      AND o_orderdate >= DATE '1996-01-01' AND o_orderdate < DATE '1997-01-01'
+
+- id: Q070
+  question: "How many orders are partially fulfilled?"
+  tags: [plain]
+  sql: SELECT COUNT(*) FROM orders WHERE o_orderstatus = 'P'
+
+- id: Q071
+  question: "In which month of 1994 was revenue highest? Give the month number."
+  tags: [returns, top_n]
+  sql: |
+    SELECT EXTRACT(MONTH FROM o_orderdate)::int FROM lineitem JOIN orders ON l_orderkey = o_orderkey
+    WHERE l_returnflag <> 'R' AND o_orderdate >= DATE '1994-01-01' AND o_orderdate < DATE '1995-01-01'
+    GROUP BY 1 ORDER BY SUM(l_extendedprice * (1 - l_discount)) DESC LIMIT 1
+
+- id: Q072
+  question: "By what percentage did revenue grow from 1993 to 1994?"
+  tags: [returns, ratio]
+  sql: |
+    WITH r AS (
+      SELECT SUM(l_extendedprice * (1 - l_discount)) FILTER (WHERE EXTRACT(YEAR FROM o_orderdate) = 1993) AS r93,
+             SUM(l_extendedprice * (1 - l_discount)) FILTER (WHERE EXTRACT(YEAR FROM o_orderdate) = 1994) AS r94
+      FROM lineitem JOIN orders ON l_orderkey = o_orderkey WHERE l_returnflag <> 'R')
+    SELECT ROUND(100.0 * (r94 - r93) / r93, 2) FROM r
+  alt_sql: |
+    SELECT ROUND(100.0 * (b.v - a.v) / a.v, 2) FROM
+      (SELECT SUM(l_extendedprice * (1 - l_discount)) AS v FROM lineitem JOIN orders ON l_orderkey = o_orderkey
+       WHERE l_returnflag <> 'R' AND o_orderdate >= DATE '1993-01-01' AND o_orderdate < DATE '1994-01-01') a,
+      (SELECT SUM(l_extendedprice * (1 - l_discount)) AS v FROM lineitem JOIN orders ON l_orderkey = o_orderkey
+       WHERE l_returnflag <> 'R' AND o_orderdate >= DATE '1994-01-01' AND o_orderdate < DATE '1995-01-01') b
+
+- id: Q073
+  question: "How many customers placed orders in both 1995 and 1996?"
+  tags: [distinct]
+  sql: |
+    SELECT COUNT(*) FROM (
+      SELECT o_custkey FROM orders WHERE o_orderdate >= DATE '1995-01-01' AND o_orderdate < DATE '1996-01-01'
+      INTERSECT
+      SELECT o_custkey FROM orders WHERE o_orderdate >= DATE '1996-01-01' AND o_orderdate < DATE '1997-01-01') t
+
+- id: Q074
+  question: "How many customers placed an order in 1997 but no order in 1998?"
+  tags: [anti_join]
+  sql: |
+    SELECT COUNT(*) FROM (
+      SELECT o_custkey FROM orders WHERE o_orderdate >= DATE '1997-01-01' AND o_orderdate < DATE '1998-01-01'
+      EXCEPT
+      SELECT o_custkey FROM orders WHERE o_orderdate >= DATE '1998-01-01' AND o_orderdate < DATE '1999-01-01') t
+  alt_sql: |
+    SELECT COUNT(DISTINCT a.o_custkey) FROM orders a
+    WHERE EXTRACT(YEAR FROM a.o_orderdate) = 1997
+      AND NOT EXISTS (SELECT 1 FROM orders b WHERE b.o_custkey = a.o_custkey AND EXTRACT(YEAR FROM b.o_orderdate) = 1998)
+
+- id: Q075
+  question: "How many distinct suppliers provided line items to customers in CANADA for orders placed in 1995?"
+  tags: [distinct, join]
+  sql: |
+    SELECT COUNT(DISTINCT l_suppkey) FROM lineitem JOIN orders ON l_orderkey = o_orderkey
+    JOIN customer ON o_custkey = c_custkey JOIN nation ON c_nationkey = n_nationkey
+    WHERE n_name = 'CANADA' AND o_orderdate >= DATE '1995-01-01' AND o_orderdate < DATE '1996-01-01'
+
+- id: Q076
+  question: "What were the total units sold of size 50 parts to customers in the MACHINERY segment, across all years?"
+  tags: [returns]
+  sql: |
+    SELECT SUM(l_quantity) FROM lineitem JOIN orders ON l_orderkey = o_orderkey
+    JOIN customer ON o_custkey = c_custkey JOIN part ON l_partkey = p_partkey
+    WHERE p_size = 50 AND c_mktsegment = 'MACHINERY' AND l_returnflag <> 'R'
+
+- id: Q077
+  question: "What is the average supply cost offered by suppliers located in INDIA?"
+  tags: [plain]
+  sql: |
+    SELECT ROUND(AVG(ps_supplycost), 2) FROM partsupp JOIN supplier ON ps_suppkey = s_suppkey
+    JOIN nation ON s_nationkey = n_nationkey WHERE n_name = 'INDIA'
+
+- id: Q078
+  question: "What was the total order value (o_totalprice) of 1994 orders that had at least one returned line item?"
+  tags: [fanout_orders, returns]
+  sql: |
+    SELECT ROUND(SUM(o_totalprice), 2) FROM orders
+    WHERE o_orderdate >= DATE '1994-01-01' AND o_orderdate < DATE '1995-01-01'
+      AND EXISTS (SELECT 1 FROM lineitem WHERE l_orderkey = o_orderkey AND l_returnflag = 'R')
+  alt_sql: |
+    SELECT ROUND(SUM(o_totalprice), 2) FROM orders
+    WHERE EXTRACT(YEAR FROM o_orderdate) = 1994
+      AND o_orderkey IN (SELECT l_orderkey FROM lineitem WHERE l_returnflag = 'R')
+
+- id: Q079
+  question: "How many orders had all of their line items returned?"
+  tags: [returns]
+  sql: SELECT COUNT(*) FROM (SELECT l_orderkey FROM lineitem GROUP BY l_orderkey HAVING bool_and(l_returnflag = 'R')) t
+  alt_sql: |
+    SELECT COUNT(*) FROM orders o
+    WHERE NOT EXISTS (SELECT 1 FROM lineitem l WHERE l.l_orderkey = o.o_orderkey AND l.l_returnflag <> 'R')
+
+- id: Q080
+  question: "What was the total discount amount given on returned line items?"
+  tags: [returns, discount]
+  sql: SELECT ROUND(SUM(l_extendedprice * l_discount), 2) FROM lineitem WHERE l_returnflag = 'R'
+
+- id: Q081
+  question: "What was the 1995 revenue from orders with priority 1-URGENT or 2-HIGH?"
+  tags: [returns]
+  sql: |
+    SELECT ROUND(SUM(l_extendedprice * (1 - l_discount)), 2) FROM lineitem JOIN orders ON l_orderkey = o_orderkey
+    WHERE o_orderpriority IN ('1-URGENT', '2-HIGH') AND l_returnflag <> 'R'
+      AND o_orderdate >= DATE '1995-01-01' AND o_orderdate < DATE '1996-01-01'
+
+- id: Q082
+  question: "What was the median total price of orders placed in 1996?"
+  tags: [plain]
+  sql: |
+    SELECT ROUND((percentile_cont(0.5) WITHIN GROUP (ORDER BY o_totalprice))::numeric, 2) FROM orders
+    WHERE o_orderdate >= DATE '1996-01-01' AND o_orderdate < DATE '1997-01-01'
+
+- id: Q083
+  question: "Which part type generated the most revenue in 1994?"
+  tags: [returns, top_n]
+  sql: |
+    SELECT p_type FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN part ON l_partkey = p_partkey
+    WHERE l_returnflag <> 'R' AND o_orderdate >= DATE '1994-01-01' AND o_orderdate < DATE '1995-01-01'
+    GROUP BY p_type ORDER BY SUM(l_extendedprice * (1 - l_discount)) DESC LIMIT 1
+
+- id: Q084
+  question: "How many customers are there in each region?"
+  tags: [plain]
+  sql: |
+    SELECT r_name, COUNT(*) FROM customer JOIN nation ON c_nationkey = n_nationkey
+    JOIN region ON n_regionkey = r_regionkey GROUP BY r_name
+
+- id: Q085
+  question: "How many orders had a total price above 300,000?"
+  tags: [plain]
+  sql: SELECT COUNT(*) FROM orders WHERE o_totalprice > 300000
+
+- id: Q086
+  question: "What is the total available quantity of parts made by Manufacturer#3?"
+  tags: [plain]
+  sql: SELECT SUM(ps_availqty) FROM partsupp JOIN part ON ps_partkey = p_partkey WHERE p_mfgr = 'Manufacturer#3'
+
+- id: Q087
+  question: "What was the 1996 revenue from line items where the supplier is in the same nation as the customer?"
+  tags: [join]
+  sql: |
+    SELECT ROUND(SUM(l_extendedprice * (1 - l_discount)), 2)
+    FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN customer ON o_custkey = c_custkey
+    JOIN supplier ON l_suppkey = s_suppkey
+    WHERE c_nationkey = s_nationkey AND l_returnflag <> 'R'
+      AND o_orderdate >= DATE '1996-01-01' AND o_orderdate < DATE '1997-01-01'
+
+- id: Q088
+  question: "How many orders are there in each order status?"
+  tags: [plain]
+  sql: SELECT o_orderstatus, COUNT(*) FROM orders GROUP BY o_orderstatus
+
+- id: Q089
+  question: "How many line items were shipped in December 1996?"
+  tags: [date_basis]
+  sql: SELECT COUNT(*) FROM lineitem WHERE l_shipdate >= DATE '1996-12-01' AND l_shipdate < DATE '1997-01-01'
+
+- id: Q090
+  question: "What was the total list value (before discount, including returns) of line items for orders placed in 1992?"
+  tags: [discount]
+  sql: |
+    SELECT ROUND(SUM(l_extendedprice), 2) FROM lineitem JOIN orders ON l_orderkey = o_orderkey
+    WHERE o_orderdate >= DATE '1992-01-01' AND o_orderdate < DATE '1993-01-01'
+
+- id: Q091
+  question: "How many distinct customers have returned at least one item?"
+  tags: [returns, distinct]
+  sql: SELECT COUNT(DISTINCT o_custkey) FROM orders JOIN lineitem ON l_orderkey = o_orderkey WHERE l_returnflag = 'R'
+  alt_sql: |
+    SELECT COUNT(*) FROM customer c WHERE EXISTS (
+      SELECT 1 FROM orders o JOIN lineitem l ON l.l_orderkey = o.o_orderkey
+      WHERE o.o_custkey = c.c_custkey AND l.l_returnflag = 'R')
+
+- id: Q092
+  question: "What is the average account balance of customers who have never placed an order?"
+  tags: [anti_join]
+  sql: |
+    SELECT ROUND(AVG(c_acctbal), 2) FROM customer c
+    WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.o_custkey = c.c_custkey)
+  alt_sql: SELECT ROUND(AVG(c_acctbal), 2) FROM customer WHERE c_custkey NOT IN (SELECT o_custkey FROM orders)
+
+- id: Q093
+  question: "What percentage of orders placed in 1996 had priority 1-URGENT?"
+  tags: [ratio]
+  sql: |
+    SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE o_orderpriority = '1-URGENT') / COUNT(*), 2) FROM orders
+    WHERE o_orderdate >= DATE '1996-01-01' AND o_orderdate < DATE '1997-01-01'
+
+- id: Q094
+  question: "What was the 1993 revenue from customers in the MIDDLE EAST region?"
+  tags: [returns, join]
+  sql: |
+    SELECT ROUND(SUM(l_extendedprice * (1 - l_discount)), 2)
+    FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN customer ON o_custkey = c_custkey
+    JOIN nation ON c_nationkey = n_nationkey JOIN region ON n_regionkey = r_regionkey
+    WHERE r_name = 'MIDDLE EAST' AND l_returnflag <> 'R'
+      AND o_orderdate >= DATE '1993-01-01' AND o_orderdate < DATE '1994-01-01'
+
+- id: Q095
+  question: "How many nations have more than 600 customers?"
+  tags: [plain]
+  sql: SELECT COUNT(*) FROM (SELECT c_nationkey FROM customer GROUP BY c_nationkey HAVING COUNT(*) > 600) t
+
+- id: Q096
+  question: "What were the average units sold per order in 1994, meaning 1994 units sold divided by the number of orders placed in 1994?"
+  tags: [returns, ratio]
+  sql: |
+    SELECT ROUND(
+      (SELECT SUM(l_quantity) FROM lineitem JOIN orders ON l_orderkey = o_orderkey
+       WHERE l_returnflag <> 'R' AND o_orderdate >= DATE '1994-01-01' AND o_orderdate < DATE '1995-01-01')
+      / (SELECT COUNT(*) FROM orders WHERE o_orderdate >= DATE '1994-01-01' AND o_orderdate < DATE '1995-01-01'), 2)
+
+- id: Q097
+  question: "Which supplier region generated the most revenue in 1995?"
+  tags: [returns, top_n, join]
+  sql: |
+    SELECT r_name FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN supplier ON l_suppkey = s_suppkey
+    JOIN nation ON s_nationkey = n_nationkey JOIN region ON n_regionkey = r_regionkey
+    WHERE l_returnflag <> 'R' AND o_orderdate >= DATE '1995-01-01' AND o_orderdate < DATE '1996-01-01'
+    GROUP BY r_name ORDER BY SUM(l_extendedprice * (1 - l_discount)) DESC LIMIT 1
+
+- id: Q098
+  question: "How many line items had a 10% discount?"
+  tags: [plain]
+  sql: SELECT COUNT(*) FROM lineitem WHERE l_discount = 0.10
+
+- id: Q099
+  question: "What was the revenue each year from 1992 to 1998 for customers in the BUILDING segment?"
+  tags: [returns]
+  sql: |
+    SELECT EXTRACT(YEAR FROM o_orderdate)::int AS year, ROUND(SUM(l_extendedprice * (1 - l_discount)), 2)
+    FROM lineitem JOIN orders ON l_orderkey = o_orderkey JOIN customer ON o_custkey = c_custkey
+    WHERE c_mktsegment = 'BUILDING' AND l_returnflag <> 'R' GROUP BY 1
+
+- id: Q100
+  question: "What was the total supply cost (quantity times supply cost) of non-returned line items for orders placed in 1995?"
+  tags: [fanout_partsupp, returns]
+  sql: |
+    SELECT ROUND(SUM(l_quantity * ps_supplycost), 2)
+    FROM lineitem JOIN orders ON l_orderkey = o_orderkey
+    JOIN partsupp ON l_partkey = ps_partkey AND l_suppkey = ps_suppkey
+    WHERE l_returnflag <> 'R' AND o_orderdate >= DATE '1995-01-01' AND o_orderdate < DATE '1996-01-01'
+  alt_sql: |
+    SELECT ROUND(SUM(l.l_quantity * ps.ps_supplycost), 2)
+    FROM lineitem l, orders o, partsupp ps
+    WHERE l.l_orderkey = o.o_orderkey AND ps.ps_partkey = l.l_partkey AND ps.ps_suppkey = l.l_suppkey
+      AND l.l_returnflag <> 'R' AND EXTRACT(YEAR FROM o.o_orderdate) = 1995
