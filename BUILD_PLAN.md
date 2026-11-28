@@ -60,7 +60,8 @@ gold fixes are logged in `golden/CHANGELOG.md` (honest gold error count).
 6. API, feedback, tests, CI, Docker  7. review gold disagreements, README with real numbers
 
 ## Not done / limits (kept honest)
-- Docker + CI files are not run locally (no Docker on this PC); they run on GitHub Actions after push.
+- Docker + CI files are not run yet (no Docker on this PC). Workflow parked in `ci/github-actions.yml`
+  (GitHub Actions is blocked on the account); move it to `.github/workflows/` to enable.
 - Langfuse not wired; traces are local JSONL per run.
 - Mutation guard copies 1 in 7 orders, so very narrow filters can miss it.
 - Gemini free tier: 15 requests/min and 500/day per model. Main run used gemini-3.5-flash-lite's daily

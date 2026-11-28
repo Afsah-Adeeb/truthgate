@@ -100,8 +100,9 @@ All of it is in [`golden/CHANGELOG.md`](golden/CHANGELOG.md).
   NULLs and duplicate entities.
 - **Hand-written guard rules for this schema.** They were written before any model run and not
   tuned on the results. They do not catch misreadings of the question.
-- **Not wired yet.** The Docker and CI files are written but not run on this machine (no Docker
-  here); they run on GitHub Actions after a push. Langfuse is not connected; traces are per-run JSONL.
+- **Not wired yet.** The Docker and CI files are written but have not been run yet (no Docker on
+  this machine). The GitHub Actions workflow is kept in `ci/github-actions.yml`; move it to
+  `.github/workflows/` to turn it on. Langfuse is not connected; traces are per-run JSONL.
 
 ## How it works
 
