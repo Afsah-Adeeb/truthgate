@@ -6,7 +6,7 @@ from a real run in this repo.
 ## Stack
 Python 3.11, PostgreSQL 16 (embedded via `pgserver` locally, `postgres:16` in Docker/CI),
 `sqlglot` (parse, canonicalize, lint), Gemini (`google-genai`), FastAPI, pytest, GitHub Actions.
-LLM is behind one small module (`llm.py`) so a Claude client can be swapped in.
+LLM is behind one small module (`llm.py`) so another provider's client can be swapped in.
 
 ## Data
 TPC-H scale 0.1 (`tpchgen-cli`): ~600k line items, 150k orders, 15k customers.

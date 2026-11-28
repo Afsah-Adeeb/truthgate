@@ -37,8 +37,8 @@ What these numbers say, honestly:
   moves once returns arrive, while the gold answer does not.
 - **Most "nondeterminism" is cosmetic.** The SQL text changes 61–77% of the time, but the result changes
   2–9% of the time. Measuring SQL text instead of results would overstate the problem.
-- Temperature 0 + seed gave identical SQL here, but only 2 samples in the same hour. Current Claude
-  models do not accept a temperature setting at all, so the engine relies on the cache, canonical SQL
+- Temperature 0 + seed gave identical SQL here, but only 2 samples in the same hour. Some current LLM
+  APIs no longer accept a temperature setting at all, so the engine relies on the cache, canonical SQL
   and result voting instead.
 
 ## Unloq's two questions, answered with code
